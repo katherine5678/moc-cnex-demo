@@ -3438,6 +3438,10 @@ function render() {
   for (const id of [...selectedIds]) {
     if (!visibleIds.has(id)) selectedIds.delete(id);
   }
+  // 有勾選時（批次「通過」），列表暫時隱藏未勾選且已「通過」的案件；統計數字不受影響
+  const listed = selectedIds.size
+    ? filtered.filter((r) => r.reviewResult !== "通過" || selectedIds.has(r.id))
+    : filtered;
 
   const totalPeople = filtered.reduce((sum, r) => sum + (r.members?.length || 0), 0);
   const unitCount = new Set(filtered.map((r) => r.inviteUnit).filter(Boolean)).size;
@@ -3470,12 +3474,12 @@ function render() {
   }
   document.querySelector("#view-records .table-wrap")?.classList.toggle("hidden", showEmpty);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(listed.length / PAGE_SIZE));
   currentPage = Math.min(Math.max(1, currentPage), totalPages);
   const pageStart = (currentPage - 1) * PAGE_SIZE;
-  renderPager(totalPages, filtered.length, showEmpty);
+  renderPager(totalPages, listed.length, showEmpty);
 
-  els.tbody.innerHTML = filtered
+  els.tbody.innerHTML = listed
     .slice(pageStart, pageStart + PAGE_SIZE)
     .map((r) => {
       const open = expandedRows.has(r.id);
@@ -4456,7 +4460,7 @@ els.tbody.addEventListener("click", (e) => {
   if (action === "select") {
     if (/** @type {HTMLInputElement} */ (btn).checked) selectedIds.add(id);
     else selectedIds.delete(id);
-    updateSelectionUI();
+    render();
     return;
   }
   if (action === "toggle") {
@@ -4476,8 +4480,11 @@ els.tbody.addEventListener("click", (e) => {
 $("#select-page").addEventListener("change", (e) => {
   const on = /** @type {HTMLInputElement} */ (e.target).checked;
   els.tbody.querySelectorAll("tr.record-row").forEach((tr) => {
-    if (on) selectedIds.add(tr.dataset.id);
-    else selectedIds.delete(tr.dataset.id);
+    const id = tr.dataset.id;
+    // 全選略過已「通過」的案件（勾選時這些案件會被隱藏）
+    const passed = records.find((r) => r.id === id)?.reviewResult === "通過";
+    if (on && !passed) selectedIds.add(id);
+    else if (!on) selectedIds.delete(id);
   });
   render();
 });
