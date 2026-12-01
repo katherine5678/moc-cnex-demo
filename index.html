@@ -598,7 +598,7 @@ select:focus {
   text-align: center;
 }
 
-#view-records .records-table > thead > tr > th:nth-child(6) {
+#view-records .records-table > thead > tr > th:nth-child(7) {
   text-align: center;
 }
 
@@ -2050,6 +2050,45 @@ mark.search-hit {
   width: 5rem;
 }
 
+/* v38：案件勾選欄與批次「通過」操作列 */
+#view-records .records-table col.col-select {
+  width: 2.75rem;
+}
+.records-table > thead > tr > th.col-select,
+.records-table > tbody > tr.record-row > td.col-select {
+  padding-left: 0.75rem;
+  padding-right: 0.25rem;
+  text-align: center;
+}
+.row-check {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+  vertical-align: middle;
+}
+#view-records .records-table > tbody > tr.record-row.is-selected {
+  background: rgba(15, 107, 92, 0.07);
+}
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.bulk-bar[hidden] {
+  display: none;
+}
+.bulk-count {
+  font-weight: 600;
+  color: var(--accent-deep);
+  margin-right: auto;
+}
+
     </style>
   </head>
   <body>
@@ -2138,9 +2177,16 @@ mark.search-hit {
           <button id="btn-empty-new" class="btn btn-primary" type="button">新增第一筆</button>
         </div>
 
+        <div id="bulk-bar" class="bulk-bar" hidden>
+          <span id="bulk-count" class="bulk-count" aria-live="polite"></span>
+          <button id="btn-bulk-pass" class="btn btn-primary btn-sm" type="button">通過</button>
+          <button id="btn-bulk-clear" class="btn btn-ghost btn-sm" type="button">取消選取</button>
+        </div>
+
         <div class="table-wrap">
           <table class="records-table" aria-label="交流案件列表">
             <colgroup>
+              <col class="col-select" />
               <col class="col-expand" />
               <col class="col-group" />
               <col class="col-status" />
@@ -2152,6 +2198,9 @@ mark.search-hit {
             </colgroup>
             <thead>
               <tr>
+                <th class="col-select">
+                  <input type="checkbox" id="select-page" class="row-check" aria-label="全選本頁案件" />
+                </th>
                 <th class="col-expand" aria-label="展開"></th>
                 <th>團號</th>
                 <th>案件狀態</th>
@@ -3233,6 +3282,8 @@ let companyUnit = null;
 let detailBackView = "records";
 /** @type {Set<string>} */
 const expandedRows = new Set();
+/** 案件列表勾選（批次「通過」用） */
+const selectedIds = new Set();
 /** @type {boolean} */
 let routeReady = false;
 /** 案件列表分頁 */
@@ -3382,6 +3433,12 @@ function render() {
 
   filtered.sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
 
+  // 勾選只保留目前篩選結果內的案件，避免對看不到的案件批次操作
+  const visibleIds = new Set(filtered.map((r) => r.id));
+  for (const id of [...selectedIds]) {
+    if (!visibleIds.has(id)) selectedIds.delete(id);
+  }
+
   const totalPeople = filtered.reduce((sum, r) => sum + (r.members?.length || 0), 0);
   const unitCount = new Set(filtered.map((r) => r.inviteUnit).filter(Boolean)).size;
   els.statsSummary.innerHTML = [
@@ -3448,7 +3505,10 @@ function render() {
           : `<p class="muted nested-empty">尚無交流人員名冊</p>`;
 
       return `
-    <tr data-id="${escapeAttr(r.id)}" class="record-row${open ? " is-expanded" : ""}">
+    <tr data-id="${escapeAttr(r.id)}" class="record-row${open ? " is-expanded" : ""}${selectedIds.has(r.id) ? " is-selected" : ""}">
+      <td class="col-select">
+        <input type="checkbox" class="row-check" data-action="select" ${selectedIds.has(r.id) ? "checked" : ""} aria-label="選取團號 ${escapeAttr(r.groupNo)}" />
+      </td>
       <td class="col-expand">
         <button type="button" class="expand-btn${open ? " is-open" : ""}" data-action="toggle" aria-expanded="${open}" aria-label="${open ? "收合人員清單" : "展開人員清單"}">
           <svg class="expand-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -3467,7 +3527,7 @@ function render() {
       </td>
     </tr>
     <tr class="members-panel${open ? " is-open" : ""}" data-parent="${escapeAttr(r.id)}" ${open ? "" : "hidden"}>
-      <td colspan="8"><div class="members-panel-inner"><div class="nested-card">
+      <td colspan="9"><div class="members-panel-inner"><div class="nested-card">
         <div class="case-meta">
           <span class="case-meta-label">收件號</span>
           <span class="mono case-meta-receipt">${highlightText(r.receiptNo || "—", q)}</span>
@@ -3478,6 +3538,8 @@ function render() {
     </tr>`;
     })
     .join("");
+
+  updateSelectionUI();
 
   if (companyUnit) renderCompany();
   if (detailId) renderDetail();
@@ -3490,6 +3552,50 @@ function statusBadge(value) {
   const label = value || "審核中";
   const tone = value ? STATUS_TONES[value] || "muted" : "pending";
   return `<span class="status-badge status-${tone}">${escapeHtml(label)}</span>`;
+}
+
+/** 依勾選狀態更新表頭全選框與批次操作列 */
+function updateSelectionUI() {
+  const pageIds = [...els.tbody.querySelectorAll("tr.record-row")].map((tr) => tr.dataset.id);
+  const picked = pageIds.filter((id) => selectedIds.has(id)).length;
+  const head = /** @type {HTMLInputElement | null} */ ($("#select-page"));
+  if (head) {
+    head.checked = pageIds.length > 0 && picked === pageIds.length;
+    head.indeterminate = picked > 0 && picked < pageIds.length;
+    head.disabled = pageIds.length === 0;
+  }
+  els.tbody.querySelectorAll("tr.record-row").forEach((tr) => {
+    tr.classList.toggle("is-selected", selectedIds.has(tr.dataset.id));
+  });
+  const bar = $("#bulk-bar");
+  bar.hidden = selectedIds.size === 0;
+  $("#bulk-count").textContent = `已選 ${selectedIds.size} 筆`;
+}
+
+/** 將勾選案件的審查意見一次設為「通過」並寫回資料庫 */
+async function bulkPass() {
+  if (!selectedIds.size || writing) return;
+  const count = selectedIds.size;
+  if (!confirm(`確定將選取的 ${count} 筆案件審查意見設為「通過」？`)) return;
+  const button = /** @type {HTMLButtonElement} */ ($("#btn-bulk-pass"));
+  button.disabled = true;
+  writing = true;
+  const snapshot = records;
+  const now = new Date().toISOString();
+  try {
+    records = records.map((r) =>
+      selectedIds.has(r.id) ? { ...r, reviewResult: "通過", updatedAt: now } : r
+    );
+    await persist();
+    selectedIds.clear();
+    render();
+  } catch (err) {
+    records = snapshot;
+    alert(err instanceof Error ? err.message : "儲存失敗");
+  } finally {
+    writing = false;
+    button.disabled = false;
+  }
 }
 
 /** 列表下方的頁碼：‹ 1 2 3 … › ＋「第 x / N 頁，共 M 筆」 */
@@ -4347,6 +4453,12 @@ els.tbody.addEventListener("click", (e) => {
   const id = tr?.dataset.id;
   if (!id) return;
   const action = btn.dataset.action;
+  if (action === "select") {
+    if (/** @type {HTMLInputElement} */ (btn).checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    updateSelectionUI();
+    return;
+  }
   if (action === "toggle") {
     if (expandedRows.has(id)) expandedRows.delete(id);
     else expandedRows.add(id);
@@ -4359,6 +4471,24 @@ els.tbody.addEventListener("click", (e) => {
     if (r) openDialog(r);
   }
   if (action === "delete") deleteRecord(id);
+});
+
+$("#select-page").addEventListener("change", (e) => {
+  const on = /** @type {HTMLInputElement} */ (e.target).checked;
+  els.tbody.querySelectorAll("tr.record-row").forEach((tr) => {
+    if (on) selectedIds.add(tr.dataset.id);
+    else selectedIds.delete(tr.dataset.id);
+  });
+  render();
+});
+
+$("#btn-bulk-pass").addEventListener("click", () => {
+  bulkPass();
+});
+
+$("#btn-bulk-clear").addEventListener("click", () => {
+  selectedIds.clear();
+  render();
 });
 
 els.companyTbody.addEventListener("click", (e) => {
