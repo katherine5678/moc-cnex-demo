@@ -3,27 +3,2120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>兩岸交流紀錄（測試用假資料）</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./css/app.css" />
+    <title>兩岸交流紀錄</title>
+    <style>
+:root {
+  --ink: #1a2a28;
+  --ink-soft: #3d524e;
+  --muted: #6b7f7a;
+  --paper: #f3efe6;
+  --paper-2: #e8e2d4;
+  --surface: rgba(255, 252, 245, 0.88);
+  --line: rgba(26, 42, 40, 0.12);
+  --accent: #0f6b5c;
+  --accent-deep: #0a4f44;
+  --accent-soft: #d5ebe5;
+  --danger: #a33b2d;
+  --danger-soft: #f4e0dc;
+  --shadow: 0 18px 50px rgba(26, 42, 40, 0.1);
+  --radius: 14px;
+  --font-sans: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --font-serif: "Microsoft JhengHei", "PingFang TC", "Songti TC", system-ui, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+
+.bg-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(15, 107, 92, 0.18), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgba(180, 140, 70, 0.16), transparent 50%),
+    linear-gradient(180deg, #ebe4d4 0%, var(--paper) 40%, #e7efe9 100%);
+}
+
+.bg-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.site-header {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 0.75rem;
+  animation: rise 0.7s ease both;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.site-nav {
+  max-width: 1120px;
+  margin: 0 auto 0.5rem;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav[hidden] {
+  display: none;
+}
+
+.site-nav .nav-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 500;
+  padding: 0.7rem 0.95rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.site-nav .nav-link:hover {
+  color: var(--ink);
+}
+
+.site-nav .nav-link.is-active {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent);
+}
+
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  min-width: 11rem;
+  padding: 0.35rem;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 40;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.nav-dropdown-panel[hidden] {
+  display: none;
+}
+
+.nav-dropdown-panel button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nav-dropdown-panel button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.account-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.account-bar[hidden] {
+  display: none;
+}
+
+.account-bar span {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-status {
+  margin: 0;
+  color: var(--accent-deep);
+  font-size: 0.92rem;
+}
+
+.login-gate {
+  min-height: calc(100vh - 10rem);
+  display: grid;
+  place-items: center;
+  padding: 1rem 1.5rem 4rem;
+}
+
+.login-gate[hidden] {
+  display: none;
+}
+
+.login-card {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem 1.75rem 1.75rem;
+  box-shadow: var(--shadow);
+}
+
+.login-card h2 {
+  font-family: var(--font-serif);
+  margin: 0.2rem 0 0.75rem;
+}
+
+.login-card .btn {
+  margin-top: 1.25rem;
+}
+
+.db-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.db-actions[hidden] {
+  display: none;
+}
+
+.db-file-name {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted, #667);
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-file-name[hidden] {
+  display: none;
+}
+
+/* 置中提示視窗（取代瀏覽器 alert，alert 位置無法調整） */
+#notice-dialog.modal {
+  width: min(460px, calc(100vw - 2rem));
+}
+/* 單句提示不需要三段分隔線：拿掉線、收緊留白，標題與內文成一組 */
+#notice-dialog .modal-header,
+#notice-dialog .modal-footer {
+  border: 0;
+}
+#notice-dialog .modal-header {
+  padding: 1.5rem 1.6rem 0.4rem;
+}
+#notice-dialog .modal-header h2 {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+#notice-dialog .modal-body {
+  max-height: none;
+  padding: 0 1.6rem;
+}
+#notice-message {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+#notice-dialog .modal-footer {
+  padding: 1.25rem 1.6rem 1.4rem;
+}
+#notice-ok {
+  min-width: 5.5rem;
+}
+/* 取代瀏覽器預設的藍色外框 */
+#notice-ok:focus {
+  outline: none;
+}
+#notice-ok:focus-visible {
+  box-shadow: 0 0 0 3px rgba(15, 107, 92, 0.25);
+}
+
+#handler-dialog.modal {
+  width: min(420px, calc(100vw - 2rem));
+}
+
+#handler-dialog .modal-body {
+  max-height: none;
+}
+
+#handler-dialog .handler-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+#handler-dialog .handler-field:last-child {
+  margin-bottom: 0;
+}
+
+#handler-dialog .handler-field input,
+#handler-dialog .handler-field select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+.handler-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.handler-status-active {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.handler-status-left {
+  background: #ece8e0;
+  color: var(--muted);
+}
+
+#view-handlers .handlers-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 1rem;
+}
+
+body.is-busy {
+  cursor: progress;
+}
+
+/* 返回按鈕：預設隱藏，所在頁面顯示時才出現 */
+.header-actions .btn {
+  display: none;
+}
+
+body:has(#view-company:not([hidden])) #btn-company-back,
+body:has(#view-detail:not([hidden])) #btn-detail-back {
+  display: inline-flex;
+}
+
+.home-top {
+  margin-bottom: 1.25rem;
+}
+
+.stats-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 0.85rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-deep);
+}
+
+.brand-sub {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  background: rgba(255, 252, 245, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 500;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.5rem 3.5rem;
+  animation: rise 0.8s 0.08s ease both;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.view[hidden] {
+  display: none !important;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.toolbar .year-switch {
+  flex: 0 0 auto;
+}
+
+.toolbar .stats-grid,
+#view-records > .stats-grid {
+  margin-bottom: 1rem;
+}
+
+#view-records > .stats-grid {
+  margin-top: 0;
+}
+
+.search-wrap {
+  flex: 1 1 260px;
+}
+
+.search-wrap input {
+  width: 100%;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--ink);
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid rgba(15, 107, 92, 0.35);
+  border-color: var(--accent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-deep);
+}
+
+.btn-secondary {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.file-btn {
+  cursor: pointer;
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.records-table,
+.members-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+#view-records .records-table {
+  table-layout: fixed;
+}
+
+#view-records .records-table col.col-expand {
+  width: 2.75rem;
+}
+
+#view-records .records-table col.col-group {
+  width: 7.5rem;
+}
+
+#view-records .records-table col.col-unit {
+  width: auto; /* 吃掉剩餘寬度 */
+}
+
+#view-records .records-table col.col-status {
+  width: 5.5rem;
+}
+
+#view-records .records-table col.col-handler {
+  width: 7rem;
+}
+
+#view-records .records-table col.col-date {
+  width: 7rem;
+}
+
+#view-records .records-table col.col-count {
+  width: 3.5rem;
+}
+
+#view-records .records-table col.col-actions {
+  width: 9.5rem;
+}
+
+.records-table > thead > tr > th,
+.members-table > thead > tr > th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(15, 107, 92, 0.06);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.records-table > tbody > tr.record-row > td,
+.records-table > tbody > tr:not(.members-panel) > td,
+.members-table > tbody > tr > td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+#view-records .records-table > tbody > tr.record-row > td.col-count {
+  text-align: center;
+}
+
+#view-records .records-table > thead > tr > th:nth-child(6) {
+  text-align: center;
+}
+
+.records-table > tbody > tr:not(.members-panel):last-of-type > td,
+.records-table > tbody > tr.members-panel:last-child > td,
+.members-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.records-table > tbody > tr:not(.members-panel) {
+  transition: background 0.15s;
+}
+
+.records-table > tbody > tr:not(.members-panel):hover {
+  background: rgba(15, 107, 92, 0.04);
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* 抵銷第一顆按鈕的內距，讓「詳情」的字和「操作」標題切齊 */
+.actions .link-btn:first-child {
+  margin-left: -0.35rem;
+}
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+}
+
+.link-btn.danger {
+  color: var(--danger);
+}
+
+/* 案件列表分頁 */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.pager-info {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pager-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.pager-btn {
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pager-btn:hover:not(:disabled):not(.is-current) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pager-btn.is-current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: default;
+}
+
+/* 有案件的承辦人：刪除鈕看起來停用，但仍可點擊以顯示原因 */
+[data-handler-action="delete"][aria-disabled="true"],
+#btn-delete-handler[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  vertical-align: middle;
+}
+
+.icon-action:hover {
+  background: var(--accent-soft);
+}
+
+.icon-action.danger:hover {
+  background: var(--danger-soft);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.empty-state p {
+  margin: 0.25rem 0;
+}
+
+.empty-state .btn {
+  margin-top: 1.25rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.records-table > thead > tr > th.col-expand,
+.records-table > tbody > tr.record-row > td.col-expand {
+  width: 2.75rem;
+  padding-left: 0.5rem;
+  padding-right: 0.25rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.expand-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.expand-btn:hover {
+  background: rgba(15, 107, 92, 0.1);
+  color: var(--accent-deep);
+}
+
+.expand-icon {
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.expand-btn.is-open .expand-icon {
+  transform: rotate(180deg);
+}
+
+.record-row.is-expanded > td {
+  background: rgba(15, 107, 92, 0.05);
+  border-bottom-color: transparent;
+}
+
+.record-row.is-expanded:hover > td {
+  background: rgba(15, 107, 92, 0.07);
+}
+
+.members-panel > td {
+  padding: 0 !important;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 107, 92, 0.04);
+  vertical-align: top;
+}
+
+.members-panel[hidden] {
+  display: none;
+}
+
+.members-panel-inner {
+  /* 左緣約對齊「團號」欄文字，右緣約對齊「操作」欄最後一個圖示 */
+  padding: 0.75rem 3.2rem 1rem 3.6rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.nested-roster {
+  width: 100%;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.nested-roster-head,
+.nested-roster-row {
+  display: grid;
+  /* 編號／姓名／性別／職稱固定寬，單位吃掉剩餘空間 → 職稱靠右，左右留白相近 */
+  grid-template-columns: 4rem 7rem 4rem minmax(10rem, 1fr) 7.5rem;
+  column-gap: 0;
+  padding: 0 1.25rem; /* 左右留白 */
+  align-items: stretch;
+}
+
+.nested-roster-head {
+  background: rgba(15, 107, 92, 0.06);
+  border-bottom: 1px solid var(--line);
+}
+
+.nested-roster-row + .nested-roster-row {
+  border-top: 1px solid var(--line);
+}
+
+.nested-roster-head span,
+.nested-roster-row span {
+  display: block;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  min-width: 0;
+}
+
+.nested-roster-head span {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.nested-roster-row span {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.nested-roster-head span:nth-child(1),
+.nested-roster-row span:nth-child(1),
+.nested-roster-head span:nth-child(3),
+.nested-roster-row span:nth-child(3) {
+  text-align: center;
+}
+
+.nested-empty {
+  margin: 0.35rem 0;
+}
+
+.unit-link,
+.group-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--accent);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 107, 92, 0.35);
+  text-underline-offset: 0.15em;
+}
+
+.unit-link:hover,
+.group-link:hover {
+  color: var(--accent-deep);
+  text-decoration-color: var(--accent-deep);
+}
+
+.group-link {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+mark.search-hit {
+  background: #ffe566;
+  color: inherit;
+  padding: 0.05em 0.12em;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.unit-link mark.search-hit,
+.group-link mark.search-hit {
+  text-decoration: inherit;
+}
+
+.company-top {
+  margin-bottom: 0.75rem;
+}
+
+.company-header {
+  margin-bottom: 1.25rem;
+}
+
+.company-eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.company-header h2 {
+  margin: 0.25rem 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  color: var(--accent-deep);
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+
+.detail-members-title {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+#view-detail .detail-dl {
+  margin-bottom: 1.5rem;
+}
+
+#view-detail .members-table-wrap {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* 詳情頁人員表：置中；短欄收窄，現任職單位加寬 */
+#view-detail .members-table {
+  table-layout: fixed;
+}
+
+#view-detail .members-table > thead > tr > th,
+#view-detail .members-table > tbody > tr > td {
+  text-align: center;
+}
+
+#view-detail .members-table th:nth-child(1) { width: 10%; } /* 編號 */
+#view-detail .members-table th:nth-child(2) { width: 16%; } /* 姓名 */
+#view-detail .members-table th:nth-child(3) { width: 10%; } /* 性別 */
+#view-detail .members-table th:nth-child(4) { width: 44%; } /* 現任職單位 */
+#view-detail .members-table th:nth-child(5) { width: 20%; } /* 職稱 */
+
+/* Stats */
+.year-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.year-switch select {
+  width: auto;
+  min-width: 8rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+/* 首頁：「新增案件」大按鈕在最左，三張統計卡片接在右邊 */
+.stats-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr auto;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.stats-row .stats-grid {
+  margin: 0;
+}
+
+.new-case-tile {
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  border-radius: var(--radius);
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+/* 匯出／匯入 JSON：卡片右側上下兩顆，總高同卡片 */
+.json-actions {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.json-actions .btn {
+  flex: 1;
+  background: var(--surface);
+}
+
+.new-case-plus {
+  font-size: 1.9rem;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow);
+  animation: rise 0.55s ease both;
+}
+
+.stat-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.stats-panels {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.3rem;
+  box-shadow: var(--shadow);
+}
+
+.panel-wide {
+  margin-top: 0;
+}
+
+.panel h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+}
+
+.bar-row {
+  margin-bottom: 0.85rem;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+}
+
+.bar-track {
+  height: 8px;
+  background: var(--paper-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #2a9b84);
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.year-cases-list {
+  max-height: min(28rem, 55vh);
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.recent-item {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  text-align: left;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.recent-item:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+/* Modal */
+.modal {
+  width: min(880px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  background: #fffdf8;
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(26, 42, 40, 0.22);
+}
+
+.modal::backdrop {
+  background: rgba(20, 35, 32, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.modal-header,
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-footer {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  flex: 1;
+}
+
+.modal-body {
+  padding: 1.15rem 1.25rem 1.4rem;
+  overflow: auto;
+  max-height: min(68vh, 640px);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.icon-btn {
+  border: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0.15rem 0.4rem;
+  border-radius: 8px;
+}
+
+.icon-btn.sm {
+  font-size: 1.2rem;
+}
+
+.icon-btn:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.paste-block {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem 1rem;
+  margin: 0 0 1.1rem;
+  background: rgba(15, 107, 92, 0.04);
+}
+
+.paste-block legend {
+  font-weight: 600;
+  padding: 0 0.35rem;
+  color: var(--accent-deep);
+}
+
+.paste-block label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.row-actions {
+  align-items: center;
+}
+
+.row-actions .hint {
+  margin: 0 0 0 0.35rem;
+  min-height: 0;
+}
+
+/* 兩顆按鈕同尺寸（覆蓋 .paste-block label 的 block 樣式） */
+.paste-block .row-actions .btn {
+  display: inline-flex;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.btn-icon {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hint {
+  min-height: 1.3em;
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  color: var(--accent-deep);
+}
+
+.hint.is-error {
+  color: var(--danger);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem 1rem;
+}
+
+.form-grid label,
+.notes-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.field-caption {
+  white-space: nowrap;
+}
+
+.form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+.review-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.75rem; /* 和下方備註／承辦人拉開距離 */
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+.form-grid .radio-row label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: inherit;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.form-grid .radio-row input[type="radio"] {
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent, currentColor);
+}
+
+.form-grid .radio-row input[type="radio"]:focus {
+  outline: none;
+}
+
+.req {
+  color: var(--danger);
+}
+
+.notes-label {
+  margin-top: 1rem;
+}
+
+.members-section {
+  margin-top: 1.2rem;
+}
+
+.members-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.members-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.members-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: auto;
+}
+
+.members-table input,
+.members-table select {
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.members-table .m-seq {
+  width: 3.5rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.members-table .m-gender {
+  min-width: 4.5rem;
+}
+
+.members-table .empty-row td {
+  text-align: center;
+  color: var(--muted);
+  padding: 1.2rem;
+}
+
+.pdf-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem 1.4rem;
+  border: 2px dashed rgba(15, 107, 92, 0.35);
+  border-radius: 12px;
+  background: rgba(15, 107, 92, 0.03);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pdf-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pdf-drop-btn {
+  padding: 0.85rem 2.4rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 107, 92, 0.22);
+}
+
+.pdf-dropzone p {
+  margin: 0;
+}
+
+.pdf-drop-sub {
+  color: var(--ink-soft);
+}
+
+.pdf-dropzone .pdf-drop-status {
+  margin: 0;
+}
+
+.pdf-dropzone .pdf-drop-status:empty {
+  display: none;
+}
+
+.detail-dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
+.detail-dl div {
+  background: rgba(15, 107, 92, 0.04);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+}
+
+.detail-dl dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.detail-dl dd {
+  margin: 0.15rem 0 0;
+  font-weight: 500;
+}
+
+.detail-members-title {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .stats-grid,
+  .stats-panels,
+  .form-grid,
+  .detail-dl,
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .new-case-tile {
+    flex-direction: row;
+    padding: 0.85rem 1rem;
+  }
+
+  .json-actions {
+    flex-direction: row;
+  }
+
+  .recent-item {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .site-header {
+    padding-top: 1.75rem;
+  }
+}
+
+/* 案件狀態標籤 */
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-pending { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.status-wait { background: #e3e8f4; color: #2f4a7a; }
+.status-ok { background: var(--accent-soft); color: var(--accent-deep); }
+.status-bad { background: var(--danger-soft); color: var(--danger); }
+.status-warn { background: #f6ead0; color: #7a5410; }
+.status-muted { background: var(--paper-2); color: var(--ink-soft); }
+
+/* 展開區：案件次要資訊（與人員表同一張卡片） */
+.nested-card {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.nested-card .nested-roster {
+  border: 0;
+  border-radius: 0;
+}
+.nested-card .nested-empty {
+  margin: 0;
+  padding: 0.75rem 2rem;
+}
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 3rem;
+  padding: 0.75rem 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.case-meta-label {
+  color: var(--muted);
+  font-weight: 600;
+  margin-right: 0.75rem;
+}
+
+/* 表單下拉：與搜尋欄同樣式，右側綠色箭頭 */
+#record-form select,
+.year-switch select {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 9.5L12 15l5.5-5.5' fill='none' stroke='%230f6b5c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 16px;
+}
+#record-form .members-table select {
+  padding-right: 2rem;
+  background-position: right 0.5rem center;
+}
+.year-switch select {
+  background-color: #fffdf8;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* 首頁第一行：新增案件｜資料統計｜資料管理 */
+.overview-row {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.25rem;
+}
+.overview-row .new-case-tile {
+  height: auto;
+  min-height: 6rem;
+  align-self: stretch;
+  margin-top: 1.6rem; /* 對齊右側方塊（扣掉小標高度） */
+}
+.overview-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.overview-label {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.stats-inline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-height: 6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 1.4rem;
+}
+.stat-item + .stat-item {
+  border-left: 1px solid var(--line);
+}
+.stat-item .stat-value {
+  font-size: 1.75rem;
+}
+/* 資料管理：外框按鈕，不做成卡片 */
+.manage-actions {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 6rem;
+  align-items: center;
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid rgba(15, 107, 92, 0.35);
+  color: var(--accent-deep);
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-outline:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+#view-records .toolbar {
+  margin-bottom: 1rem;
+}
+@media (max-width: 860px) {
+  .overview-row {
+    grid-template-columns: 1fr;
+  }
+  .overview-row .new-case-tile {
+    margin-top: 0;
+    min-height: 0;
+    flex-direction: row;
+    padding: 0.85rem 1rem;
+  }
+  .manage-actions {
+    min-height: 0;
+    flex-wrap: wrap;
+  }
+}
+
+/* v10：資料統計／資料管理都是卡片，小標在卡片內 */
+.overview-row {
+  align-items: stretch;
+}
+.overview-row .new-case-tile {
+  margin-top: 0;
+  min-height: 0;
+}
+.overview-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1.2rem 1rem;
+}
+.overview-label {
+  margin: 0 0 0.6rem;
+}
+.stats-inline {
+  flex: 1;
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stat-item {
+  padding: 0.1rem 1.25rem;
+}
+.stat-item:first-child {
+  padding-left: 0;
+}
+.manage-actions {
+  flex: 1;
+  min-height: 0;
+}
+.btn-outline {
+  background: #fffdf8;
+}
+
+/* v11：資料統計＋資料管理合併為一張外卡，內含兩個內層面板（參考會員卡樣式） */
+.overview-row {
+  grid-template-columns: 11rem minmax(0, 1fr);
+}
+.overview-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(255, 252, 245, 0.55);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow);
+}
+.overview-card .overview-block {
+  background: #fffdf8;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  padding: 0.9rem 1.25rem 1rem;
+}
+.overview-card .overview-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.overview-card .manage-actions {
+  flex-wrap: wrap;
+}
+.overview-card .btn-outline {
+  border-radius: 999px;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
+  padding: 0.45rem 1.1rem;
+}
+.overview-card .btn-outline:hover {
+  background: var(--accent-soft);
+}
+@media (max-width: 860px) {
+  .overview-row,
+  .overview-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* v12：資料統計依內容寬度，資料管理三顆按鈕保持同一行 */
+.overview-card {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.overview-card .stats-inline {
+  grid-template-columns: repeat(3, auto);
+}
+.overview-card .stat-item {
+  padding: 0.1rem 1.5rem;
+}
+.overview-card .stat-item:first-child {
+  padding-left: 0;
+}
+.overview-card .stat-item:last-child {
+  padding-right: 0.5rem;
+}
+.overview-card .manage-actions {
+  flex-wrap: nowrap;
+}
+@media (max-width: 860px) {
+  .overview-card {
+    grid-template-columns: 1fr;
+  }
+  .overview-card .manage-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* v13：按鈕維持方圓角，與系統其他按鈕一致 */
+.overview-card .btn-outline {
+  border-radius: 10px;
+}
+
+/* v14：區塊標題 12px */
+.overview-card .overview-label {
+  font-size: 12px;
+}
+
+/* v15：標題色同統計標籤；資料管理依按鈕寬度，資料統計吃剩餘空間 */
+.overview-card .overview-label {
+  color: var(--muted);
+}
+.overview-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.overview-card .stats-inline {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* v16：壓低第一行高度 */
+.overview-card {
+  padding: 0.5rem;
+  gap: 0.5rem;
+}
+.overview-card .overview-block {
+  padding: 0.6rem 1.1rem 0.7rem;
+}
+.overview-card .overview-label {
+  margin-bottom: 0.3rem;
+}
+.overview-card .stat-label {
+  font-size: 0.85rem;
+}
+.overview-card .stat-value {
+  font-size: 1.5rem;
+  margin-top: 0;
+  line-height: 1.2;
+}
+.overview-card .btn-outline {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+/* 登出：與「查看 Excel」同樣式 */
+#btn-logout {
+  border-radius: 10px;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+}
+#btn-logout:hover {
+  background: var(--accent-soft);
+}
+
+/* 登入姓名 */
+#account-name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* v20：展開卡片—資訊列為唯一標題，表頭減重，職稱移到單位前 */
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 2.5rem 7rem 3.5rem 8rem minmax(10rem, 1fr);
+  padding: 0 1.25rem;
+}
+.nested-card .nested-roster-head {
+  background: transparent;
+}
+.nested-card .nested-roster-head span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 0.55rem;
+  padding-bottom: 0.4rem;
+}
+.nested-card .nested-roster-row span {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.nested-card .nested-roster-head span,
+.nested-card .nested-roster-row span {
+  text-align: left !important;
+}
+.nested-card .nested-roster-row span:first-child {
+  color: var(--muted);
+}
+.nested-card .case-meta {
+  padding: 0.7rem 2rem;
+  background: rgba(15, 107, 92, 0.04);
+}
+.case-meta-count {
+  margin-left: auto;
+}
+
+/* v21：資訊列＋欄位名稱合為同一塊表頭 */
+.nested-card .case-meta {
+  border-bottom: 0;
+  padding-bottom: 0.2rem;
+}
+.nested-card .nested-roster-head {
+  background: rgba(15, 107, 92, 0.04);
+  border-bottom: 1px solid var(--line);
+}
+
+/* v22：資訊列與欄位名稱之間的內縮分隔線；編號欄加寬 */
+.nested-card .case-meta {
+  position: relative;
+  padding-bottom: 0.7rem;
+}
+.nested-card .case-meta::after {
+  content: "";
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 3.5rem 7rem 3.5rem 8rem minmax(10rem, 1fr);
+}
+
+/* v23：資訊列移到卡片外，作為卡片上方的說明列 */
+.members-panel-inner > .case-meta {
+  background: none;
+  border: 0;
+  padding: 0 0.25rem 0.5rem;
+  gap: 0.3rem 2.25rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+.members-panel-inner > .case-meta::after {
+  display: none;
+}
+.members-panel-inner > .case-meta .case-meta-label {
+  font-size: 0.8rem;
+}
+.nested-card .nested-roster-head {
+  background: rgba(15, 107, 92, 0.04);
+  border-bottom: 1px solid var(--line);
+}
+
+/* v24：定案—資訊列在卡片內當標題（淡綠底），表頭無底色 */
+.nested-card .case-meta {
+  background: rgba(15, 107, 92, 0.04);
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 2rem;
+}
+.nested-card .case-meta::after {
+  display: none;
+}
+.nested-card .nested-roster-head {
+  background: transparent;
+}
+
+/* v25：欄位名稱字級回到 0.9rem（顏色維持灰色） */
+.nested-card .nested-roster-head span {
+  font-size: 0.9rem;
+}
+
+/* v26：表頭列與資料列同高 */
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  min-height: 2.75rem;
+  align-items: center;
+}
+.nested-card .nested-roster-head span,
+.nested-card .nested-roster-row span {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* v27：職稱回到最右欄；列高回到原本（表頭與資料同高） */
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 4rem 7rem 4rem minmax(10rem, 1fr) 7.5rem;
+  min-height: 0;
+}
+.nested-card .nested-roster-head span,
+.nested-card .nested-roster-row span {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+/* v28：編號、性別置中（表頭與資料） */
+.nested-card .nested-roster-head span:nth-child(1),
+.nested-card .nested-roster-row span:nth-child(1),
+.nested-card .nested-roster-head span:nth-child(3),
+.nested-card .nested-roster-row span:nth-child(3) {
+  text-align: center !important;
+}
+
+/* v29：資訊列對齊下方欄位—收件號值對齊「姓名」，申請人對齊「現任職單位」 */
+.nested-card .case-meta {
+  display: grid;
+  grid-template-columns: 4rem 7rem 4rem minmax(10rem, 1fr) 7.5rem;
+  gap: 0;
+  padding: 0 1.25rem;
+  align-items: center;
+}
+.nested-card .case-meta > span {
+  padding: 0.65rem 0.75rem;
+  white-space: nowrap;
+  min-width: 0;
+}
+.nested-card .case-meta-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 0;
+}
+.nested-card .case-meta-receipt {
+  grid-column: 2 / 4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nested-card .case-meta-applicant {
+  grid-column: 4 / 6;
+}
+.nested-card .case-meta-applicant .case-meta-label {
+  margin-right: 0.75rem;
+}
+
+/* v30：「編號」與「收件號」左緣切齊；編號數字置中於「編號」二字下方 */
+.nested-card .nested-roster-head span:nth-child(1) {
+  text-align: left !important;
+}
+.nested-card .nested-roster-row span:nth-child(1) {
+  justify-self: start;
+  box-sizing: border-box;
+  width: calc(0.75rem + 1.8rem); /* 左內距 + 「編號」二字寬（0.9rem × 2） */
+  padding-left: 0.75rem;
+  padding-right: 0;
+  text-align: center !important;
+}
+
+/* v31：姓名、現任職單位往右移（資訊列共用同一組欄寬，收件號仍對齊姓名） */
+.nested-card .case-meta,
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 5.5rem 9rem 5.5rem minmax(10rem, 1fr) 7.5rem;
+}
+
+/* v32：姓名 8.5rem、性別 6rem */
+.nested-card .case-meta,
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 5.5rem 8.5rem 6rem minmax(10rem, 1fr) 7.5rem;
+}
+
+/* v33：編號 4.5rem、姓名 8.5rem、性別 6rem */
+.nested-card .case-meta,
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 4.5rem 8.5rem 6rem minmax(10rem, 1fr) 7.5rem;
+}
+
+/* v34：申請人標題與內容間距同收件號（4.5rem 欄 − 0.75rem 左內距 − 3 字 × 0.9rem + 0.75rem = 1.8rem） */
+.nested-card .case-meta-applicant .case-meta-label {
+  margin-right: 1.8rem;
+}
+
+/* v35：編號 4rem（收件號間距隨之為 1.3rem）；申請人間距 1.3rem */
+.nested-card .case-meta,
+.nested-card .nested-roster-head,
+.nested-card .nested-roster-row {
+  grid-template-columns: 4rem 8.5rem 6rem minmax(10rem, 1fr) 7.5rem;
+}
+.nested-card .case-meta-applicant .case-meta-label {
+  margin-right: 1.3rem;
+}
+
+/* v36：拉開案件狀態與邀請單位的距離 */
+#view-records .records-table col.col-status {
+  width: 7rem;
+}
+
+/* v37：承辦人、人數往左（加寬人數欄，加入日與操作位置不變） */
+#view-records .records-table col.col-count {
+  width: 5rem;
+}
+
+    </style>
   </head>
   <body>
     <div class="bg-atmosphere" aria-hidden="true"></div>
 
     <header class="site-header">
       <div class="brand">
-        <h1>兩岸交流紀錄（測試用假資料）</h1>
-        <p class="brand-sub">案件建檔 · 名冊管理 · 統計檢視</p>
+        <h1>兩岸交流紀錄</h1>
+      </div>
+      <div class="header-side">
+        <p id="db-file-name" class="db-file-name" hidden></p>
+        <div class="header-actions">
+          <button type="button" id="btn-company-back" class="btn btn-ghost">← 返回案件紀錄</button>
+          <button type="button" id="btn-detail-back" class="btn btn-ghost">← 返回</button>
+        </div>
       </div>
     </header>
 
-    <main>
+    <nav id="site-nav" class="site-nav" hidden aria-label="主要導覽">
+      <button type="button" class="nav-link" data-nav="records">案件清單</button>
+      <button type="button" class="nav-link" data-nav="handlers">承辦人管理</button>
+      <div class="nav-dropdown" id="nav-data-menu">
+        <button
+          type="button"
+          class="nav-link nav-dropdown-toggle"
+          id="btn-data-menu"
+          aria-expanded="false"
+          aria-haspopup="true"
+        >
+          資料管理
+        </button>
+        <div class="nav-dropdown-panel" id="data-menu-panel" hidden role="menu">
+          <button type="button" role="menuitem" data-data-action="open-other">開啟其他檔案</button>
+          <button type="button" role="menuitem" data-data-action="save-as">另存新檔</button>
+          <button type="button" role="menuitem" data-data-action="import-merge">匯入合併</button>
+        </div>
+      </div>
+    </nav>
+
+    <section id="db-gate" class="login-gate">
+      <div class="login-card">
+        <p class="company-eyebrow">本機資料庫</p>
+        <h2>開啟 JSON 資料庫</h2>
+        <p id="db-status" class="muted">請選擇或建立一個 JSON 檔作為資料庫。</p>
+        <div id="db-actions" class="db-actions">
+          <button type="button" id="btn-resume-db" class="btn btn-primary" hidden>繼續使用上次的資料庫</button>
+          <button type="button" id="btn-open-db" class="btn btn-outline">選擇 JSON 檔</button>
+          <button type="button" id="btn-create-db" class="btn btn-outline">建立新的 JSON 資料庫</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="app-main" hidden>
       <section id="view-records" class="view is-active" aria-label="交流紀錄">
+        <div class="overview-row">
+          <button id="btn-new" class="btn btn-primary new-case-tile" type="button">
+            <span class="new-case-plus" aria-hidden="true">＋</span>
+            新增案件
+          </button>
+          <div class="overview-card">
+            <section class="overview-block" aria-labelledby="ov-stats">
+              <h2 class="overview-label" id="ov-stats">資料統計</h2>
+              <div class="stats-inline" id="stats-summary"></div>
+            </section>
+          </div>
+        </div>
+
         <div class="toolbar">
           <div class="search-wrap">
             <input
@@ -37,17 +2130,7 @@
             <span>年份</span>
             <select id="stats-year" aria-label="選擇統計年份"></select>
           </label>
-          <div class="toolbar-actions">
-            <button id="btn-export" class="btn btn-ghost" type="button">匯出 JSON</button>
-            <label class="btn btn-ghost file-btn">
-              匯入 JSON
-              <input id="import-json" type="file" accept=".json,application/json" hidden />
-            </label>
-            <button id="btn-new" class="btn btn-primary" type="button">新增案件</button>
-          </div>
         </div>
-
-        <div class="stats-grid" id="stats-summary"></div>
 
         <div id="records-empty" class="empty-state hidden">
           <p id="empty-title">尚無交流案件</p>
@@ -60,9 +2143,9 @@
             <colgroup>
               <col class="col-expand" />
               <col class="col-group" />
+              <col class="col-status" />
               <col class="col-unit" />
-              <col class="col-receipt" />
-              <col class="col-applicant" />
+              <col class="col-handler" />
               <col class="col-count" />
               <col class="col-date" />
               <col class="col-actions" />
@@ -71,23 +2154,50 @@
               <tr>
                 <th class="col-expand" aria-label="展開"></th>
                 <th>團號</th>
+                <th>案件狀態</th>
                 <th>邀請單位</th>
-                <th>收件號</th>
-                <th>申請人</th>
+                <th>承辦人</th>
                 <th>人數</th>
                 <th>加入日</th>
-                <th class="actions">操作</th>
+                <th class="actions-head">操作</th>
               </tr>
             </thead>
             <tbody id="records-tbody"></tbody>
           </table>
         </div>
+        <nav id="records-pager" class="pager" aria-label="分頁"></nav>
+      </section>
+
+      <section id="view-handlers" class="view" aria-label="承辦人管理" hidden>
+        <header class="company-header">
+          <p class="company-eyebrow">資料管理</p>
+          <h2>承辦人管理</h2>
+          <p class="muted">維護下拉選單名單。若已有案件指定該承辦人，則不可刪除。</p>
+        </header>
+        <div class="handlers-toolbar">
+          <button type="button" id="btn-new-handler" class="btn btn-primary">新增承辦人</button>
+        </div>
+        <div class="table-wrap">
+          <table class="records-table" aria-label="承辦人名單">
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>狀態</th>
+                <th>使用中案件</th>
+                <th class="actions-head">操作</th>
+              </tr>
+            </thead>
+            <tbody id="handlers-tbody"></tbody>
+          </table>
+        </div>
+        <div id="handlers-empty" class="empty-state hidden">
+          <p>尚無承辦人</p>
+          <p class="muted">點「新增承辦人」建立第一位。</p>
+          <button type="button" id="btn-empty-handler" class="btn btn-primary">新增承辦人</button>
+        </div>
       </section>
 
       <section id="view-company" class="view" aria-label="邀請單位" hidden>
-        <div class="company-top">
-          <button type="button" id="btn-company-back" class="btn btn-ghost">← 返回案件紀錄</button>
-        </div>
         <header class="company-header">
           <p class="company-eyebrow">邀請單位</p>
           <h2 id="company-name"></h2>
@@ -104,7 +2214,7 @@
                 <th>人數</th>
                 <th>加入日</th>
                 <th>事由</th>
-                <th class="actions">操作</th>
+                <th class="actions-head">操作</th>
               </tr>
             </thead>
             <tbody id="company-tbody"></tbody>
@@ -116,9 +2226,6 @@
       </section>
 
       <section id="view-detail" class="view" aria-label="案件詳情" hidden>
-        <div class="company-top">
-          <button type="button" id="btn-detail-back" class="btn btn-ghost">← 返回</button>
-        </div>
         <header class="company-header">
           <p class="company-eyebrow">案件詳情</p>
           <h2 id="detail-title">案件詳情</h2>
@@ -132,7 +2239,6 @@
       </section>
     </main>
 
-    <!-- 新增 / 編輯 Modal -->
     <dialog id="record-dialog" class="modal">
       <form id="record-form" method="dialog">
         <header class="modal-header">
@@ -155,8 +2261,8 @@
                 匯入團體名冊 PDF
                 <input id="import-pdf" type="file" accept=".pdf,application/pdf" hidden />
               </label>
+              <p id="parse-hint" class="hint"></p>
             </div>
-            <p id="parse-hint" class="hint"></p>
           </fieldset>
 
           <div class="form-grid">
@@ -181,21 +2287,49 @@
               <input name="purpose" id="field-purpose" placeholder="如 204" />
             </label>
             <label>
+              <span class="field-caption">活動類別</span>
+              <select name="activityType" id="field-activityType"></select>
+            </label>
+            <label>
+              <span class="field-caption">活動類別</span>
+              <select name="activitySubType" id="field-activitySubType"></select>
+            </label>
+            <label>
+              <span class="field-caption">事由分類</span>
+              <select name="reasonCategory" id="field-reasonCategory"></select>
+            </label>
+            <label>
+              <span class="field-caption">媒體單位 <span class="muted">(選填)</span></span>
+              <select name="mediaUnit" id="field-mediaUnit"></select>
+            </label>
+            <label>
               <span class="field-caption">加入日期</span>
               <input name="joinedAt" id="field-joinedAt" type="date" />
+            </label>
+            <div class="span-2 review-group" role="radiogroup" aria-labelledby="review-caption">
+              <span class="field-caption" id="review-caption">審查意見：</span>
+              <div class="radio-row" id="field-reviewResult"></div>
+            </div>
+            <label>
+              <span class="field-caption">備註</span>
+              <textarea name="notes" id="field-notes" rows="2"></textarea>
+            </label>
+            <label>
+              <span class="field-caption">承辦人</span>
+              <select name="handler" id="field-handler"></select>
             </label>
           </div>
 
           <div class="members-section">
             <div class="members-head">
               <h3>交流人員清單</h3>
-              <button type="button" id="btn-add-member" class="btn btn-ghost btn-sm">＋ 加人</button>
+              <button type="button" id="btn-add-member" class="btn btn-ghost btn-sm">新增人員</button>
             </div>
             <div class="members-table-wrap">
               <table class="members-table">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th>編號</th>
                     <th>姓名</th>
                     <th>性別</th>
                     <th>現任職單位</th>
@@ -207,11 +2341,6 @@
               </table>
             </div>
           </div>
-
-          <label class="notes-label">
-            備註
-            <textarea name="notes" id="field-notes" rows="2"></textarea>
-          </label>
         </div>
 
         <footer class="modal-footer">
@@ -223,6 +2352,2320 @@
       </form>
     </dialog>
 
-    <script type="module" src="./js/app.js"></script>
+    <dialog id="notice-dialog" class="modal" aria-labelledby="notice-title">
+      <form method="dialog">
+        <header class="modal-header">
+          <h2 id="notice-title"></h2>
+        </header>
+        <div class="modal-body">
+          <p id="notice-message"></p>
+        </div>
+        <footer class="modal-footer">
+          <div class="spacer"></div>
+          <button type="submit" class="btn btn-primary" id="notice-ok">確定</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="handler-dialog" class="modal">
+      <form id="handler-form" method="dialog">
+        <header class="modal-header">
+          <h2 id="handler-dialog-title">新增承辦人</h2>
+          <button type="button" class="icon-btn" id="btn-close-handler-dialog" aria-label="關閉">×</button>
+        </header>
+        <div class="modal-body">
+          <label class="handler-field">
+            <span class="field-caption">姓名 <span class="req">*</span></span>
+            <input id="handler-name" type="text" required placeholder="請輸入承辦人姓名" autocomplete="off" />
+          </label>
+          <label class="handler-field">
+            <span class="field-caption">狀態</span>
+            <select id="handler-status">
+              <option value="在職">在職</option>
+              <option value="離職">離職</option>
+            </select>
+          </label>
+          <input type="hidden" id="handler-editing" value="" />
+        </div>
+        <footer class="modal-footer">
+          <button type="button" id="btn-delete-handler" class="btn btn-danger hidden">刪除</button>
+          <div class="spacer"></div>
+          <button type="button" id="btn-cancel-handler" class="btn btn-ghost">取消</button>
+          <button type="submit" id="handler-submit" class="btn btn-primary">儲存</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script>
+/* ===== js/storage.js ===== */
+/**
+ * @typedef {{
+ *   id: string,
+ *   seq: number,
+ *   name: string,
+ *   gender: string,
+ *   org: string,
+ *   title: string
+ * }} Member
+ *
+ * @typedef {{
+ *   id: string,
+ *   groupNo: string,
+ *   inviteUnit: string,
+ *   receiptNo: string,
+ *   applicantName: string,
+ *   purpose: string,
+ *   activityType: string,
+ *   activitySubType: string,
+ *   reasonCategory: string,
+ *   mediaUnit: string,
+ *   reviewResult: string,
+ *   handler: string,
+ *   joinedAt: string,
+ *   members: Member[],
+ *   notes: string,
+ *   createdAt: string,
+ *   updatedAt: string
+ * }} Record
+ */
+
+/** @returns {string} */
+function uid() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+/**
+ * @param {Partial<Record> & { groupNo: string, inviteUnit: string, applicantName: string }} input
+ * @returns {Record}
+ */
+function createRecord(input) {
+  const now = new Date().toISOString();
+  const members = Array.isArray(input.members)
+    ? input.members.map((m) => ({
+        id: m.id || uid(),
+        seq: Number(m.seq) || 0,
+        name: (m.name || "").trim(),
+        gender: m.gender || "",
+        org: (m.org || "").trim(),
+        title: (m.title || "").trim(),
+      }))
+    : [];
+  return {
+    id: input.id || uid(),
+    groupNo: (input.groupNo || "").trim(),
+    inviteUnit: (input.inviteUnit || "").trim(),
+    receiptNo: (input.receiptNo || "").trim(),
+    applicantName: (input.applicantName || "").trim(),
+    purpose: (input.purpose || "").trim(),
+    activityType: input.activityType || "",
+    activitySubType: input.activitySubType || "",
+    reasonCategory: input.reasonCategory || "",
+    mediaUnit: input.mediaUnit || "",
+    reviewResult: input.reviewResult || "",
+    handler: (input.handler || "").trim(),
+    joinedAt: input.joinedAt || "",
+    members,
+    notes: (input.notes || "").trim(),
+    createdAt: input.createdAt || now,
+    updatedAt: input.updatedAt || now,
+  };
+}
+
+/* ===== js/activity-types.js ===== */
+/** 活動類別（代碼 → 名稱），順序同移民署線上審查系統下拉選單 */
+const ACTIVITY_TYPES = [
+  { code: "083", name: "大眾傳播" },
+  { code: "185", name: "駐點採訪" },
+  { code: "200", name: "藝文甲" },
+  { code: "201", name: "藝文乙(傳習)" },
+  { code: "016", name: "商務活動" },
+  { code: "204", name: "短期專業交流" },
+  { code: "142", name: "演講" },
+  { code: "143", name: "商務研習受訓" },
+  { code: "144", name: "履約活動" },
+  { code: "127", name: "跨國企業內部調動服務" },
+  { code: "208", name: "短期商務活動交流" },
+  { code: "079", name: "小三通文化活動" },
+];
+
+/** 第二個活動類別（細項），順序同線上審查系統 */
+const ACTIVITY_SUB_TYPES = [
+  "參觀訪問",
+  "展覽演出",
+  "駐點採訪",
+  "傳習",
+  "商務活動",
+  "學術科技研究",
+  "滲透測試參數",
+];
+
+/** 事由分類 */
+const REASON_CATEGORIES = [
+  "影視音",
+  "出版新聞",
+  "其他傳播",
+  "駐點記者",
+  "表演藝術",
+  "視覺藝術",
+  "其他藝文",
+  "傳習",
+  "商務活動",
+  "學術科技研究",
+];
+
+/** 媒體單位（選填） */
+const MEDIA_UNITS = [
+  "新華社",
+  "人民日報",
+  "中央人民廣播電臺",
+  "中央電視臺",
+  "中國新聞社",
+  "福建東南衛視",
+  "福建日報社",
+  "湖南電視臺",
+  "廈門衛視",
+  "深圳報業集團",
+];
+
+/** 審查意見（單選） */
+const REVIEW_RESULTS = ["通過", "不通過", "送聯審", "移他部會", "撤案", "其他"];
+
+/**
+ * @param {string} code
+ * @returns {string} 如「短期專業交流(204)」；未知代碼原樣回傳
+ */
+function activityTypeLabel(code) {
+  if (!code) return "";
+  const hit = ACTIVITY_TYPES.find((t) => t.code === code);
+  return hit ? `${hit.name}(${hit.code})` : code;
+}
+
+/** @param {string} code */
+function isActivityTypeCode(code) {
+  return ACTIVITY_TYPES.some((t) => t.code === code);
+}
+
+/**
+ * SharePoint 選擇欄存的是「名稱(代碼)」，表單用的是代碼。
+ * @param {string} value
+ * @returns {string}
+ */
+function activityTypeCode(value) {
+  if (!value) return "";
+  if (isActivityTypeCode(value)) return value;
+  const match = String(value).match(/\(([0-9]{3})\)$/);
+  return match ? match[1] : value;
+}
+
+/* ===== js/stats.js ===== */
+/**
+ * @typedef {Record} Record
+ */
+
+const ALL_YEARS = "all";
+
+/**
+ * @param {string} isoOrDate
+ */
+function yearOf(isoOrDate) {
+  if (!isoOrDate) return "未標日期";
+  const y = isoOrDate.slice(0, 4);
+  if (/^\d{4}$/.test(y)) return y;
+  try {
+    const dt = new Date(isoOrDate);
+    if (!Number.isNaN(dt.getTime())) return String(dt.getFullYear());
+  } catch {
+    /* ignore */
+  }
+  return "未標日期";
+}
+
+/**
+ * 可切換的年份列表（所有年份 + 資料中出現的年 + 今年）
+ * @param {Record[]} records
+ */
+function listStatYears(records) {
+  const years = new Set();
+  const current = String(new Date().getFullYear());
+  years.add(current);
+  for (const r of records) {
+    const y = yearOf(r.joinedAt || r.createdAt);
+    if (y !== "未標日期") years.add(y);
+  }
+  return [ALL_YEARS, ...[...years].sort((a, b) => b.localeCompare(a))];
+}
+
+/**
+ * @param {string} year
+ */
+function isAllYears(year) {
+  return year === ALL_YEARS || year === "所有年份";
+}
+
+/**
+ * @param {string} year
+ */
+function formatYearLabel(year) {
+  return isAllYears(year) ? "所有年份" : `${year} 年`;
+}
+
+/**
+ * @param {Record[]} records
+ * @param {string} year
+ */
+function computeStats(records, year) {
+  const scoped = isAllYears(year)
+    ? [...records]
+    : records.filter((r) => yearOf(r.joinedAt || r.createdAt) === year);
+
+  const totalCases = scoped.length;
+  const totalPeople = scoped.reduce((sum, r) => sum + (r.members?.length || 0), 0);
+  const withRoster = scoped.filter((r) => (r.members?.length || 0) > 0).length;
+
+  const units = new Set(scoped.map((r) => r.inviteUnit).filter(Boolean));
+
+  const cases = [...scoped].sort((a, b) =>
+    (b.joinedAt || b.createdAt || "").localeCompare(a.joinedAt || a.createdAt || "")
+  );
+
+  return {
+    year,
+    totalCases,
+    totalPeople,
+    withRoster,
+    unitCount: units.size,
+    cases,
+  };
+}
+
+/* ===== js/router.js ===== */
+/**
+ * Hash 路由：可分享網址
+ * #/records
+ * #/records/2026
+ * #/records/all
+ * #/stats…（相容舊網址，導向 records）
+ * #/unit/<邀請單位>
+ * #/case/<團號>
+ * #/handlers
+ */
+
+let suppressHashSync = false;
+
+/** @returns {{ name: string, year?: string, unit?: string, groupNo?: string }} */
+function parseHash(hash = location.hash) {
+  const raw = (hash || "").replace(/^#/, "").replace(/^\/+/, "");
+  const parts = raw
+    .split("/")
+    .filter(Boolean)
+    .map((p) => {
+      try {
+        return decodeURIComponent(p);
+      } catch {
+        return p;
+      }
+    });
+
+  const [head = ""] = parts;
+  const parseYear = (year) => {
+    if (year === "all" || year === "所有年份") return "all";
+    if (year && /^\d{4}$/.test(year)) return year;
+    return undefined;
+  };
+
+  if (!head || head === "records") {
+    const year = parseYear(parts[1]);
+    return year ? { name: "records", year } : { name: "records" };
+  }
+  // 舊統計網址 → 首頁＋年份
+  if (head === "stats") {
+    const year = parseYear(parts[1]);
+    return year ? { name: "records", year } : { name: "records" };
+  }
+  if (head === "unit") {
+    const unit = parts.slice(1).join("/");
+    if (unit) return { name: "company", unit };
+    return { name: "records" };
+  }
+  if (head === "case" || head === "detail") {
+    const groupNo = parts.slice(1).join("/");
+    if (groupNo) return { name: "detail", groupNo };
+    return { name: "records" };
+  }
+  if (head === "handlers") {
+    return { name: "handlers" };
+  }
+  return { name: "records" };
+}
+
+/**
+ * @param {{ name: string, year?: string, unit?: string, groupNo?: string, id?: string }} state
+ */
+function buildHash(state) {
+  if (state.name === "company" && state.unit) {
+    return `#/unit/${encodeURIComponent(state.unit)}`;
+  }
+  if (state.name === "detail") {
+    const key = state.groupNo || state.id;
+    if (key) return `#/case/${encodeURIComponent(key)}`;
+  }
+  if (state.name === "handlers") {
+    return "#/handlers";
+  }
+  if (state.year) {
+    return `#/records/${encodeURIComponent(state.year)}`;
+  }
+  return "#/records";
+}
+
+/** @param {string} hash */
+function setHash(hash, { replace = false } = {}) {
+  const next = hash.startsWith("#") ? hash : `#${hash}`;
+  if (location.hash === next) return;
+  suppressHashSync = true;
+  if (replace) {
+    history.replaceState(null, "", `${location.pathname}${location.search}${next}`);
+    suppressHashSync = false;
+  } else {
+    location.hash = next;
+  }
+}
+
+function isHashSyncSuppressed() {
+  return suppressHashSync;
+}
+
+/**
+ * @param {(route: ReturnType<typeof parseHash>) => void} handler
+ */
+function startRouter(handler) {
+  window.addEventListener("hashchange", () => {
+    if (suppressHashSync) {
+      suppressHashSync = false;
+      return;
+    }
+    handler(parseHash());
+  });
+  if (!location.hash || location.hash === "#") {
+    setHash("#/records", { replace: true });
+  }
+  handler(parseHash());
+}
+
+/* ===== js/parsers.js ===== */
+/**
+ * 解析移民署自動通知信文字
+ * @param {string} text
+ */
+function parseImmigrationNotice(text) {
+  const src = (text || "").replace(/\s+/g, " ").trim();
+  if (!src) return { ok: false, error: "請貼上通知信內容", data: null };
+
+  const pick = (re) => {
+    const m = src.match(re);
+    return m ? m[1].trim() : "";
+  };
+
+  const groupNo = pick(/團號\s*[:：]?\s*(\d+)/);
+  const inviteUnit = pick(/邀請單位\s*[『「'']([^』」'']+)[』」'']/);
+  const receiptNo = pick(/收件號\s*[:：]?\s*(\d+)/);
+  const applicantName =
+    pick(/【\s*姓名\s*[:：]\s*([^】]+)】/) || pick(/姓名\s*[:：]\s*([^\s】,，]+)/);
+  const purpose = pick(/申請事由\s*[『「'']([^』」'']+)[』」'']/);
+  const peopleCount = pick(/共\s*(\d+)\s*人/);
+  const joinedRaw = pick(/已於\s*(\d{4}[\/.\-年]\d{1,2}[\/.\-月]\d{1,2}日?)/);
+
+  let joinedAt = "";
+  if (joinedRaw) {
+    const norm = joinedRaw
+      .replace(/年|月/g, "/")
+      .replace(/日/g, "")
+      .replace(/\./g, "/")
+      .replace(/-/g, "/");
+    const [y, m, d] = norm.split("/").map((x) => x.padStart(2, "0"));
+    if (y && m && d) joinedAt = `${y}-${m}-${d}`;
+  }
+
+  if (!groupNo && !receiptNo && !inviteUnit) {
+    return {
+      ok: false,
+      error: "無法辨識團號／邀請單位／收件號，請確認文字格式",
+      data: null,
+    };
+  }
+
+  return {
+    ok: true,
+    error: "",
+    data: {
+      groupNo,
+      inviteUnit,
+      receiptNo,
+      applicantName,
+      purpose,
+      joinedAt,
+      peopleCount: peopleCount ? Number(peopleCount) : null,
+    },
+  };
+}
+
+const TITLE_RE =
+  /(.+?)\s*((?:總經理|副總經理|經理|董事長|董事|會長|副會長|秘書長|主任|處長|科長|組長|專員|研究員|教授|副教授|講師|顧問|負責人|執行長|執行董事|總監|主編|記者|演員|歌手|製作人|監製)(?:\S*)?)$/;
+
+/**
+ * 從團體名冊 PDF 文字解析交流人員
+ * 欄位：編號、姓名、性別、現任職單位、職稱
+ * @param {string} text
+ */
+function parseRosterText(text) {
+  const lines = (text || "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\t/g, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  /** @type {{ seq: number, name: string, gender: string, org: string, title: string }[]} */
+  const members = [];
+
+  for (const line of lines) {
+    if (
+      /編號|姓名|性別|現任職單位|職稱|備註|團體名冊|大陸地區/.test(line) &&
+      !/^\d+/.test(line)
+    ) {
+      continue;
+    }
+
+    const parsed = parseRosterLine(line);
+    if (parsed) members.push(parsed);
+  }
+
+  const bySeq = new Map();
+  for (const mem of members) {
+    bySeq.set(mem.seq, mem);
+  }
+
+  return {
+    ok: bySeq.size > 0,
+    error: bySeq.size ? "" : "無法從 PDF 解析出人員列，請確認為團體名冊格式",
+    members: [...bySeq.values()].sort((a, b) => a.seq - b.seq),
+  };
+}
+
+/**
+ * @param {string} line
+ */
+function parseRosterLine(line) {
+  // 標準：1 李艷斕 女 相信音樂… 經紀事業部副總經理
+  // PDF 拆字：1 李 艷 斕 女 相信音樂… 經紀事業部副總經理
+  // 反序尾字：1 女 相信音樂… 經紀事業部副總經理 斕 艷 李
+  const m = line.match(/^(\d+)\s+(.+)$/);
+  if (!m) return null;
+
+  const seq = Number(m[1]);
+  const rest = m[2].trim();
+  const tokens = rest.split(/\s+/).filter(Boolean);
+  if (!tokens.length) return null;
+
+  const genderIdx = tokens.findIndex((t) => t === "男" || t === "女");
+
+  if (genderIdx >= 0) {
+    const gender = tokens[genderIdx];
+    const before = tokens.slice(0, genderIdx);
+    const after = tokens.slice(genderIdx + 1);
+
+    // 姓名在性別前（含拆字）
+    let name = before.join("");
+    let orgTokens = after;
+    let title = "";
+
+    // 若性別前無名，姓名可能在列尾單字
+    if (!name) {
+      const nameChars = [];
+      while (orgTokens.length && /^[\u4e00-\u9fff]$/.test(orgTokens[orgTokens.length - 1])) {
+        nameChars.push(orgTokens.pop());
+      }
+      name = nameChars.join("");
+    }
+
+    if (orgTokens.length >= 2) {
+      // 最後一段當職稱，其餘當單位
+      title = orgTokens[orgTokens.length - 1];
+      const org = orgTokens.slice(0, -1).join("");
+      // 若單位仍含職稱關鍵字且最後一段過短，改用啟發式
+      return finalizeMember(seq, name, gender, org, title);
+    }
+
+    if (orgTokens.length === 1) {
+      return splitOrgTitle(seq, name, gender, orgTokens[0]);
+    }
+
+    return finalizeMember(seq, name, gender, "", "");
+  }
+
+  // 無性別：嘗試 編號 姓名 單位 職稱
+  if (tokens.length >= 3) {
+    const name = tokens[0];
+    if (/^[\u4e00-\u9fff]{2,8}$/.test(name)) {
+      const title = tokens[tokens.length - 1];
+      const org = tokens.slice(1, -1).join("");
+      return finalizeMember(seq, name, "", org, title);
+    }
+  }
+
+  return null;
+}
+
+function splitOrgTitle(seq, name, gender, blob) {
+  const hit = blob.match(TITLE_RE);
+  if (hit) {
+    return finalizeMember(seq, name, gender, hit[1].trim(), hit[2].trim());
+  }
+  return finalizeMember(seq, name, gender, blob, "");
+}
+
+function finalizeMember(seq, name, gender, org, title) {
+  // 單位與職稱黏在一起時再切一次
+  if (org && title && title.length <= 2) {
+    const merged = org + title;
+    const hit = merged.match(TITLE_RE);
+    if (hit) {
+      org = hit[1].trim();
+      title = hit[2].trim();
+    }
+  } else if (org && !title) {
+    const hit = org.match(TITLE_RE);
+    if (hit) {
+      org = hit[1].trim();
+      title = hit[2].trim();
+    }
+  }
+
+  if (!name && !org && !title) return null;
+  return { seq, name, gender, org, title };
+}
+
+/**
+ * 使用 pdf.js 擷取 PDF 全文（依座標還原列與欄）
+ * @param {ArrayBuffer} buffer
+ */
+async function extractPdfText(buffer) {
+  const pdfjs = await import(
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.min.mjs"
+  );
+  pdfjs.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.8.69/build/pdf.worker.min.mjs";
+
+  const doc = await pdfjs.getDocument({ data: buffer }).promise;
+  const parts = [];
+
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    const content = await page.getTextContent();
+    /** @type {Map<number, {x:number,str:string}[]>} */
+    const rows = new Map();
+    for (const item of content.items) {
+      if (!("str" in item) || !item.str?.trim()) continue;
+      const y = Math.round(item.transform[5]);
+      if (!rows.has(y)) rows.set(y, []);
+      rows.get(y).push({ x: item.transform[4], str: item.str.trim() });
+    }
+    const sortedYs = [...rows.keys()].sort((a, b) => b - a);
+    for (const y of sortedYs) {
+      const cells = rows.get(y).sort((a, b) => a.x - b.x);
+      parts.push(cells.map((c) => c.str).join(" "));
+    }
+    parts.push("");
+  }
+
+  return parts.join("\n");
+}
+
+/* ===== js/local-db.js ===== */
+/** 本機 JSON 資料庫（File System Access API + IndexedDB 記住檔案） */
+const JSON_PICKER_TYPES = [
+  {
+    description: "JSON 資料庫",
+    accept: { "application/json": [".json"] },
+  },
+];
+const IDB_NAME = "moc-cnex-local-db";
+const IDB_STORE = "handles";
+const IDB_KEY = "database";
+
+/** @type {FileSystemFileHandle | null} */
+let fileHandle = null;
+/** @type {string} */
+let fileName = "";
+/** @type {FileSystemFileHandle | null} 重整後待使用者手勢恢復權限 */
+let pendingResumeHandle = null;
+
+function supportsLocalDb() {
+  return typeof window.showOpenFilePicker === "function" && typeof window.showSaveFilePicker === "function";
+}
+
+function getDbFileName() {
+  return fileName || "";
+}
+
+function hasDb() {
+  return !!fileHandle;
+}
+
+/** @returns {Promise<IDBDatabase>} */
+function openHandleDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("無法開啟本機記憶庫"));
+  });
+}
+
+/** @param {FileSystemFileHandle} handle */
+async function rememberHandle(handle) {
+  const db = await openHandleDb();
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("無法記住資料庫檔案"));
+      tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** @returns {Promise<FileSystemFileHandle | null>} */
+async function recallHandle() {
+  const db = await openHandleDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error("無法讀取記住的資料庫"));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function forgetHandle() {
+  const db = await openHandleDb();
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("無法清除記住的資料庫"));
+      tx.objectStore(IDB_STORE).delete(IDB_KEY);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** @param {unknown} value @returns {{ name: string, status: "在職" | "離職" } | null} */
+function normalizeHandler(value) {
+  if (typeof value === "string") {
+    const name = value.trim();
+    return name ? { name, status: "在職" } : null;
+  }
+  if (value && typeof value === "object") {
+    const name = String(value.name || "").trim();
+    if (!name) return null;
+    return { name, status: value.status === "離職" ? "離職" : "在職" };
+  }
+  return null;
+}
+
+/** @param {{ name: string, status: string }[]} list */
+function sortHandlers(list) {
+  return [...list].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant"));
+}
+
+/** @param {{ name: string, status: string }[]} list */
+function upsertHandler(list, entry) {
+  const next = list.filter((h) => h.name !== entry.name);
+  next.push(entry);
+  return sortHandlers(next);
+}
+
+/** 相容舊版「純陣列／字串承辦人」與新版 `{ handlers:[{name,status}], records }` */
+function normalizeDatabase(data) {
+  if (data == null || data === "") {
+    return { handlers: [], records: [] };
+  }
+  if (Array.isArray(data)) {
+    const records = data.map((item) => createRecord(item));
+    const handlers = sortHandlers(
+      [
+        ...new Set(records.map((r) => (r.handler || "").trim()).filter(Boolean)),
+      ].map((name) => ({ name, status: "在職" }))
+    );
+    return { handlers, records };
+  }
+  if (typeof data === "object") {
+    const records = Array.isArray(data.records) ? data.records.map((item) => createRecord(item)) : [];
+    /** @type {Map<string, { name: string, status: "在職" | "離職" }>} */
+    const byName = new Map();
+    if (Array.isArray(data.handlers)) {
+      for (const raw of data.handlers) {
+        const h = normalizeHandler(raw);
+        if (h) byName.set(h.name, h);
+      }
+    }
+    for (const r of records) {
+      const name = (r.handler || "").trim();
+      if (name && !byName.has(name)) byName.set(name, { name, status: "在職" });
+    }
+    return { handlers: sortHandlers([...byName.values()]), records };
+  }
+  throw new Error("JSON 格式錯誤：請使用案件陣列，或 { handlers, records } 物件");
+}
+
+/** @returns {Promise<{ handlers: object[], records: object[], fileName: string }>} */
+async function openJsonDatabase() {
+  const [handle] = await window.showOpenFilePicker({
+    multiple: false,
+    types: JSON_PICKER_TYPES,
+    excludeAcceptAllOption: false,
+  });
+  return loadFromHandle(handle);
+}
+
+/** @returns {Promise<{ handlers: object[], records: object[], fileName: string }>} */
+async function createJsonDatabase() {
+  const handle = await window.showSaveFilePicker({
+    suggestedName: `moc-cnex-${new Date().toISOString().slice(0, 10)}.json`,
+    types: JSON_PICKER_TYPES,
+    excludeAcceptAllOption: false,
+  });
+  fileHandle = handle;
+  fileName = handle.name || "database.json";
+  const empty = { handlers: [], records: [] };
+  await persistDatabase(empty);
+  await rememberHandle(handle);
+  pendingResumeHandle = null;
+  return { ...empty, fileName };
+}
+
+/** @param {FileSystemFileHandle} handle */
+async function loadFromHandle(handle) {
+  const permission = await ensureReadWrite(handle);
+  if (!permission) throw new Error("需要讀寫權限才能把變更存回這個檔案");
+  const file = await handle.getFile();
+  const text = (await file.text()).trim();
+  const parsed = text ? JSON.parse(text) : [];
+  const db = normalizeDatabase(parsed);
+  fileHandle = handle;
+  fileName = handle.name || file.name || "database.json";
+  await rememberHandle(handle);
+  pendingResumeHandle = null;
+  return { ...db, fileName };
+}
+
+/** @param {FileSystemFileHandle} handle */
+async function ensureReadWrite(handle) {
+  const opts = { mode: "readwrite" };
+  if ((await handle.queryPermission(opts)) === "granted") return true;
+  if ((await handle.requestPermission(opts)) === "granted") return true;
+  return false;
+}
+
+/** @param {FileSystemFileHandle} handle */
+async function queryReadWrite(handle) {
+  try {
+    return await handle.queryPermission({ mode: "readwrite" });
+  } catch {
+    return "prompt";
+  }
+}
+
+/** @param {{ handlers: string[], records: object[] }} db */
+async function persistDatabase(db) {
+  if (!fileHandle) throw new Error("尚未開啟資料庫檔案");
+  const permission = await ensureReadWrite(fileHandle);
+  if (!permission) throw new Error("無法寫入檔案，請重新選擇資料庫");
+  const payload = {
+    handlers: [...db.handlers],
+    records: db.records,
+  };
+  const writable = await fileHandle.createWritable();
+  try {
+    await writable.write(JSON.stringify(payload, null, 2));
+  } finally {
+    await writable.close();
+  }
+}
+
+/* ===== js/app.js ===== */
+/** 列表「操作」欄的圖示按鈕（詳情／編輯／刪除）；滑鼠移上會顯示文字 */
+const ROW_ACTIONS_HTML = [
+  ["view", "詳情", "", '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'],
+  ["edit", "編輯", "", '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>'],
+  ["delete", "刪除", " danger", '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'],
+]
+  .map(
+    ([action, label, cls, paths]) =>
+      `<button type="button" class="link-btn icon-action${cls}" data-action="${action}" title="${label}" aria-label="${label}"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg></button>`
+  )
+  .join("");
+
+/** @type {Record[]} */
+let records = [];
+/** @type {{ name: string, status: "在職" | "離職" }[]} */
+let handlers = [];
+let writing = false;
+/** @type {string | null} */
+let editingId = null;
+/** @type {string | null} */
+let detailId = null;
+/** @type {{ seq: number, name: string, gender: string, org: string, title: string, id?: string }[]} */
+let draftMembers = [];
+/** @type {string} */
+let statsYear = ALL_YEARS;
+/** @type {string | null} */
+let companyUnit = null;
+/** @type {string} */
+let detailBackView = "records";
+/** @type {Set<string>} */
+const expandedRows = new Set();
+/** @type {boolean} */
+let routeReady = false;
+/** 案件列表分頁 */
+const PAGE_SIZE = 20;
+let currentPage = 1;
+
+const $ = (sel) => document.querySelector(sel);
+
+const els = {
+  search: $("#search-input"),
+  tbody: $("#records-tbody"),
+  empty: $("#records-empty"),
+  dialog: /** @type {HTMLDialogElement} */ ($("#record-dialog")),
+  form: /** @type {HTMLFormElement} */ ($("#record-form")),
+  dialogTitle: $("#dialog-title"),
+  pasteText: /** @type {HTMLTextAreaElement} */ ($("#paste-text")),
+  parseHint: $("#parse-hint"),
+  membersTbody: $("#members-tbody"),
+  btnDelete: $("#btn-delete-record"),
+  statsYear: /** @type {HTMLSelectElement} */ ($("#stats-year")),
+  statsSummary: $("#stats-summary"),
+  companyName: $("#company-name"),
+  companySub: $("#company-sub"),
+  companySummary: $("#company-summary"),
+  companyTbody: $("#company-tbody"),
+  companyEmpty: $("#company-empty"),
+  detailTitle: $("#detail-title"),
+  detailSub: $("#detail-sub"),
+  detailBody: $("#detail-body"),
+};
+
+function setSync(_message) {
+  /* 暫不顯示儲存狀態文字 */
+}
+
+function setDbLabel(name) {
+  const el = $("#db-file-name");
+  if (!el) return;
+  const text = (name || "").trim();
+  el.hidden = !text;
+  el.textContent = text ? `目前檔案：${text}` : "";
+}
+
+function setGate(mode, message) {
+  const gate = $("#db-gate");
+  const main = $("#app-main");
+  const nav = $("#site-nav");
+  const status = $("#db-status");
+  const actions = $("#db-actions");
+  if (status) status.textContent = message || "";
+  const showApp = mode === "app";
+  if (gate) gate.hidden = showApp;
+  if (main) main.hidden = !showApp;
+  if (nav) nav.hidden = !showApp;
+  if (actions) actions.hidden = mode === "unsupported";
+  if (!showApp) setDbLabel("");
+}
+
+function updateNavActive() {
+  const activeId = document.querySelector(".view.is-active")?.id || "";
+  const key = activeId === "view-handlers" ? "handlers" : "records";
+  document.querySelectorAll("#site-nav .nav-link").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.getAttribute("data-nav") === key);
+  });
+}
+
+async function persist() {
+  await persistDatabase({ handlers, records });
+  setSync(`已儲存 · ${getDbFileName()}`);
+}
+
+function handlerUsageCount(name) {
+  const key = (name || "").trim();
+  if (!key) return 0;
+  return records.filter((r) => (r.handler || "").trim() === key).length;
+}
+
+async function enterApp(loaded) {
+  records = loaded.records || [];
+  handlers = [...(loaded.handlers || [])];
+  setDbLabel(loaded.fileName || getDbFileName());
+  setGate("app");
+  routeReady = true;
+  startRouter((route) => {
+    applyRoute(route);
+    render();
+  });
+  render();
+}
+
+function render() {
+  const years = listStatYears(records);
+  if (!years.includes(statsYear)) {
+    statsYear = ALL_YEARS;
+  }
+
+  els.statsYear.innerHTML = years
+    .map((y) => {
+      const label = isAllYears(y) ? "所有年份" : `${y} 年`;
+      return `<option value="${escapeAttr(y)}" ${y === statsYear ? "selected" : ""}>${escapeHtml(label)}</option>`;
+    })
+    .join("");
+
+  const yearLabel = formatYearLabel(statsYear);
+  const q = (els.search.value || "").trim().toLowerCase();
+  let filtered = isAllYears(statsYear)
+    ? [...records]
+    : records.filter((r) => yearOf(r.joinedAt || r.createdAt) === statsYear);
+
+  if (q) {
+    filtered = filtered.filter((r) => {
+      const memberFields = (r.members || []).flatMap((m) => [
+        m.name,
+        m.org,
+        m.title,
+        m.gender,
+      ]);
+      const hay = [
+        r.groupNo,
+        r.inviteUnit,
+        r.receiptNo,
+        r.applicantName,
+        r.purpose,
+        activityTypeLabel(r.activityType),
+        r.activitySubType,
+        r.reasonCategory,
+        r.mediaUnit,
+        r.reviewResult,
+        r.handler,
+        r.notes,
+        ...memberFields,
+      ]
+        .join(" ")
+        .toLowerCase();
+      const hit = hay.includes(q);
+      if (hit) {
+        const memberHit = memberFields.some((f) =>
+          String(f || "")
+            .toLowerCase()
+            .includes(q)
+        );
+        if (memberHit) expandedRows.add(r.id);
+      }
+      return hit;
+    });
+  }
+
+  filtered.sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
+
+  const totalPeople = filtered.reduce((sum, r) => sum + (r.members?.length || 0), 0);
+  const unitCount = new Set(filtered.map((r) => r.inviteUnit).filter(Boolean)).size;
+  els.statsSummary.innerHTML = [
+    ["案件數", filtered.length],
+    ["交流人員", totalPeople],
+    ["邀請單位", unitCount],
+  ]
+    .map(
+      ([label, val]) => `
+    <div class="stat-item">
+      <p class="stat-label">${escapeHtml(label)}</p>
+      <p class="stat-value">${val}</p>
+    </div>`
+    )
+    .join("");
+
+  const showEmpty = filtered.length === 0;
+  els.empty.classList.toggle("hidden", !showEmpty);
+  if (showEmpty) {
+    $("#empty-title").textContent = q
+      ? "沒有符合的案件"
+      : isAllYears(statsYear)
+        ? "尚無交流案件"
+        : `${yearLabel}尚無案件`;
+    $("#empty-sub").textContent = q
+      ? "請調整搜尋關鍵字"
+      : "可貼上移民署通知信，或手動新增。";
+    $("#btn-empty-new").classList.toggle("hidden", !!q);
+  }
+  document.querySelector("#view-records .table-wrap")?.classList.toggle("hidden", showEmpty);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  renderPager(totalPages, filtered.length, showEmpty);
+
+  els.tbody.innerHTML = filtered
+    .slice(pageStart, pageStart + PAGE_SIZE)
+    .map((r) => {
+      const open = expandedRows.has(r.id);
+      const members = r.members || [];
+      const membersBlock =
+        members.length > 0
+          ? `<div class="nested-roster" role="table" aria-label="交流人員清單">
+              <div class="nested-roster-head" role="row">
+                <span role="columnheader">編號</span>
+                <span role="columnheader">姓名</span>
+                <span role="columnheader">性別</span>
+                <span role="columnheader">現任職單位</span>
+                <span role="columnheader">職稱</span>
+              </div>
+              ${members
+                .map(
+                  (m) => `<div class="nested-roster-row" role="row">
+                <span role="cell">${m.seq}</span>
+                <span role="cell">${highlightText(m.name, q)}</span>
+                <span role="cell">${highlightText(m.gender || "—", q)}</span>
+                <span role="cell">${highlightText(m.org || "—", q)}</span>
+                <span role="cell">${highlightText(m.title || "—", q)}</span>
+              </div>`
+                )
+                .join("")}
+            </div>`
+          : `<p class="muted nested-empty">尚無交流人員名冊</p>`;
+
+      return `
+    <tr data-id="${escapeAttr(r.id)}" class="record-row${open ? " is-expanded" : ""}">
+      <td class="col-expand">
+        <button type="button" class="expand-btn${open ? " is-open" : ""}" data-action="toggle" aria-expanded="${open}" aria-label="${open ? "收合人員清單" : "展開人員清單"}">
+          <svg class="expand-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </td>
+      <td class="mono"><button type="button" class="group-link" data-action="view">${highlightText(r.groupNo, q)}</button></td>
+      <td>${statusBadge(r.reviewResult)}</td>
+      <td>${unitLink(r.inviteUnit, q)}</td>
+      <td>${highlightText(r.handler || "—", q)}</td>
+      <td class="col-count">${members.length}</td>
+      <td>${escapeHtml(formatDate(r.joinedAt) || "—")}</td>
+      <td class="actions">
+        ${ROW_ACTIONS_HTML}
+      </td>
+    </tr>
+    <tr class="members-panel${open ? " is-open" : ""}" data-parent="${escapeAttr(r.id)}" ${open ? "" : "hidden"}>
+      <td colspan="8"><div class="members-panel-inner"><div class="nested-card">
+        <div class="case-meta">
+          <span class="case-meta-label">收件號</span>
+          <span class="mono case-meta-receipt">${highlightText(r.receiptNo || "—", q)}</span>
+          <span class="case-meta-applicant"><span class="case-meta-label">申請人</span>${highlightText(r.applicantName || "—", q)}</span>
+        </div>
+        ${membersBlock}
+      </div></div></td>
+    </tr>`;
+    })
+    .join("");
+
+  if (companyUnit) renderCompany();
+  if (detailId) renderDetail();
+  if (document.querySelector("#view-handlers.is-active")) renderHandlers();
+}
+
+/** 案件狀態標籤：以審查意見為狀態，未填視為審核中 */
+const STATUS_TONES = { 通過: "ok", 不通過: "bad", 撤案: "warn", 送聯審: "wait", 移他部會: "wait" };
+function statusBadge(value) {
+  const label = value || "審核中";
+  const tone = value ? STATUS_TONES[value] || "muted" : "pending";
+  return `<span class="status-badge status-${tone}">${escapeHtml(label)}</span>`;
+}
+
+/** 列表下方的頁碼：‹ 1 2 3 … › ＋「第 x / N 頁，共 M 筆」 */
+function renderPager(totalPages, totalCount, hide) {
+  const pager = $("#records-pager");
+  pager.classList.toggle("hidden", hide);
+  if (hide) return;
+  const pageBtn = (p, label = String(p), extra = "") =>
+    `<button type="button" class="pager-btn${p === currentPage ? " is-current" : ""}" data-page="${p}" ${extra}${
+      p === currentPage ? ' aria-current="page"' : ""
+    }>${label}</button>`;
+  const nums = [];
+  for (let p = 1; p <= totalPages; p++) nums.push(pageBtn(p));
+  pager.innerHTML = `
+    <span class="pager-info">第 ${currentPage} / ${totalPages} 頁，共 ${totalCount} 筆</span>
+    <div class="pager-pages">
+      ${pageBtn(currentPage - 1, "‹", `aria-label="上一頁" ${currentPage === 1 ? "disabled" : ""}`)}
+      ${nums.join("")}
+      ${pageBtn(currentPage + 1, "›", `aria-label="下一頁" ${currentPage === totalPages ? "disabled" : ""}`)}
+    </div>`;
+}
+
+function unitLink(name, q = "") {
+  if (!name) return "—";
+  return `<button type="button" class="unit-link" data-unit="${escapeAttr(name)}">${highlightText(name, q)}</button>`;
+}
+
+function syncRoute({ replace = false } = {}) {
+  if (!routeReady || isHashSyncSuppressed()) return;
+  const active = document.querySelector(".view.is-active")?.id || "";
+  if (active === "view-detail" && detailId) {
+    const r = records.find((x) => x.id === detailId);
+    setHash(buildHash({ name: "detail", groupNo: r?.groupNo || detailId }), { replace });
+    return;
+  }
+  if (active === "view-company" && companyUnit) {
+    setHash(buildHash({ name: "company", unit: companyUnit }), { replace });
+    return;
+  }
+  if (active === "view-handlers") {
+    setHash(buildHash({ name: "handlers" }), { replace });
+    return;
+  }
+  setHash(buildHash({ name: "records", year: statsYear }), { replace });
+}
+
+function showView(name) {
+  document.querySelectorAll(".view").forEach((v) => {
+    const active = v.id === `view-${name}`;
+    v.classList.toggle("is-active", active);
+    v.hidden = !active;
+  });
+  updateNavActive();
+}
+
+function openCompany(unit, { fromRoute = false } = {}) {
+  if (!unit) return;
+  companyUnit = unit;
+  if (!fromRoute) detailBackView = "records";
+  detailId = null;
+  showView("company");
+  renderCompany();
+  if (!fromRoute) syncRoute();
+}
+
+function openDetail(id, { fromRoute = false } = {}) {
+  const r = records.find((x) => x.id === id);
+  if (!r) return;
+
+  if (!fromRoute) {
+    const active = document.querySelector(".view.is-active")?.id || "";
+    if (active === "view-company") detailBackView = "company";
+    else if (active !== "view-detail") detailBackView = "records";
+  }
+
+  detailId = id;
+  showView("detail");
+  updateDetailBackLabel();
+  renderDetail();
+  if (!fromRoute) syncRoute();
+}
+
+function openDetailByGroupNo(groupNo, { fromRoute = false } = {}) {
+  const r =
+    records.find((x) => x.groupNo === groupNo) ||
+    records.find((x) => x.id === groupNo);
+  if (!r) {
+    showView("records");
+    if (!fromRoute) syncRoute({ replace: true });
+    return;
+  }
+  openDetail(r.id, { fromRoute });
+}
+
+function switchView(name, { fromRoute = false } = {}) {
+  if (name !== "company" && name !== "detail") companyUnit = null;
+  if (name !== "detail") detailId = null;
+  if (name === "stats") name = "records";
+  showView(name);
+  if (name === "company" && companyUnit) renderCompany();
+  if (name === "detail" && detailId) renderDetail();
+  if (name === "handlers") renderHandlers();
+  if (!fromRoute) syncRoute();
+}
+
+function openHandlers({ fromRoute = false } = {}) {
+  detailId = null;
+  companyUnit = null;
+  showView("handlers");
+  renderHandlers();
+  if (!fromRoute) syncRoute();
+}
+
+function openHandlerDialog(name) {
+  const dialog = /** @type {HTMLDialogElement} */ ($("#handler-dialog"));
+  const editing = name || "";
+  const current = editing ? handlers.find((h) => h.name === editing) : null;
+  const used = editing ? handlerUsageCount(editing) : 0;
+  $("#handler-dialog-title").textContent = editing ? "編輯承辦人" : "新增承辦人";
+  $("#handler-name").value = editing;
+  $("#handler-status").value = current?.status === "離職" ? "離職" : "在職";
+  $("#handler-editing").value = editing;
+  const del = $("#btn-delete-handler");
+  del.classList.toggle("hidden", !editing);
+  // 不用 disabled：停用的按鈕點了不會觸發事件，就無法跳出提示
+  del.setAttribute("aria-disabled", used > 0 ? "true" : "false");
+  del.title = used > 0 ? "已有案件指定此承辦人，無法刪除" : "";
+  dialog.showModal();
+  requestAnimationFrame(() => $("#handler-name")?.focus());
+}
+
+function closeHandlerDialog() {
+  /** @type {HTMLDialogElement} */ ($("#handler-dialog")).close();
+}
+
+function handlerStatusBadge(status) {
+  const left = status === "離職";
+  return `<span class="handler-status ${left ? "handler-status-left" : "handler-status-active"}">${escapeHtml(
+    left ? "離職" : "在職"
+  )}</span>`;
+}
+
+function renderHandlers() {
+  const tbody = $("#handlers-tbody");
+  const empty = $("#handlers-empty");
+  if (!tbody) return;
+  const list = sortHandlers(handlers);
+  const isEmpty = list.length === 0;
+  empty?.classList.toggle("hidden", !isEmpty);
+  document.querySelector("#view-handlers .table-wrap")?.classList.toggle("hidden", isEmpty);
+  tbody.innerHTML = list
+    .map((item) => {
+      const used = handlerUsageCount(item.name);
+      const canDelete = used === 0;
+      return `<tr data-handler="${escapeAttr(item.name)}">
+        <td>${escapeHtml(item.name)}</td>
+        <td>${handlerStatusBadge(item.status)}</td>
+        <td>${used}</td>
+        <td class="actions">
+          <button type="button" class="link-btn" data-handler-action="edit">編輯</button>
+          <button type="button" class="link-btn danger" data-handler-action="delete" aria-disabled="${
+            canDelete ? "false" : "true"
+          }" ${canDelete ? "" : "title=\"已有案件指定此承辦人，無法刪除\""}>刪除</button>
+        </td>
+      </tr>`;
+    })
+    .join("");
+}
+
+function backFromDetail() {
+  if (detailBackView === "company" && companyUnit) {
+    detailId = null;
+    showView("company");
+    renderCompany();
+    syncRoute();
+    return;
+  }
+  switchView("records");
+}
+
+function applyRoute(route) {
+  if (route.name === "detail" && route.groupNo) {
+    detailBackView = "records";
+    openDetailByGroupNo(route.groupNo, { fromRoute: true });
+    return;
+  }
+  if (route.name === "company" && route.unit) {
+    detailId = null;
+    openCompany(route.unit, { fromRoute: true });
+    return;
+  }
+  if (route.name === "handlers") {
+    openHandlers({ fromRoute: true });
+    return;
+  }
+  companyUnit = null;
+  detailId = null;
+  if (route.year) statsYear = route.year;
+  showView("records");
+}
+
+function renderCompany() {
+  if (!companyUnit) return;
+  const list = records
+    .filter((r) => r.inviteUnit === companyUnit)
+    .sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
+
+  const people = list.reduce((sum, r) => sum + (r.members?.length || 0), 0);
+  const years = [
+    ...new Set(
+      list
+        .map((r) => (r.joinedAt || r.createdAt || "").slice(0, 4))
+        .filter((y) => /^\d{4}$/.test(y))
+    ),
+  ].sort();
+
+  els.companyName.textContent = companyUnit;
+  els.companySub.textContent = years.length
+    ? `申請期間 ${years[0]}${years.length > 1 ? `–${years[years.length - 1]}` : ""}`
+    : "尚無標示日期的申請";
+
+  els.companySummary.innerHTML = [
+    ["申請案件", list.length],
+    ["交流人員", people],
+    ["涵蓋年份", years.length || "—"],
+  ]
+    .map(
+      ([label, val]) => `
+    <div class="stat-card">
+      <p class="stat-label">${label}</p>
+      <p class="stat-value">${val}</p>
+    </div>`
+    )
+    .join("");
+
+  const empty = list.length === 0;
+  els.companyEmpty.classList.toggle("hidden", !empty);
+  document.querySelector("#view-company .table-wrap")?.classList.toggle("hidden", empty);
+
+  els.companyTbody.innerHTML = list
+    .map(
+      (r) => `
+    <tr data-id="${escapeAttr(r.id)}">
+      <td class="mono"><button type="button" class="group-link" data-action="view">${escapeHtml(r.groupNo)}</button></td>
+      <td class="mono">${escapeHtml(r.receiptNo || "—")}</td>
+      <td>${escapeHtml(r.applicantName)}</td>
+      <td>${r.members?.length || 0}</td>
+      <td>${escapeHtml(formatDate(r.joinedAt) || "—")}</td>
+      <td>${escapeHtml(r.purpose || "—")}</td>
+      <td class="actions">
+        ${ROW_ACTIONS_HTML}
+      </td>
+    </tr>`
+    )
+    .join("");
+}
+
+function openDialog(record) {
+  editingId = record?.id || null;
+  els.dialogTitle.textContent = editingId ? "編輯案件" : "新增案件";
+  els.btnDelete.classList.toggle("hidden", !editingId);
+  els.pasteText.value = "";
+  els.parseHint.textContent = "";
+
+  $("#field-groupNo").value = record?.groupNo || "";
+  $("#field-receiptNo").value = record?.receiptNo || "";
+  $("#field-inviteUnit").value = record?.inviteUnit || "";
+  $("#field-applicantName").value = record?.applicantName || "";
+  $("#field-purpose").value = record?.purpose || "";
+  renderActivityTypeOptions(record?.activityType || "");
+  renderSimpleOptions("#field-activitySubType", ACTIVITY_SUB_TYPES, record?.activitySubType || "");
+  renderSimpleOptions("#field-reasonCategory", REASON_CATEGORIES, record?.reasonCategory || "");
+  renderSimpleOptions("#field-mediaUnit", MEDIA_UNITS, record?.mediaUnit || "");
+  renderReviewResultRadios(record?.reviewResult || "");
+  $("#field-joinedAt").value = record?.joinedAt || "";
+  $("#field-notes").value = record?.notes || "";
+  renderHandlerOptions(record?.handler || "");
+
+  draftMembers = (record?.members || []).map((m) => ({ ...m, id: m.id || uid() }));
+  if (!draftMembers.length) draftMembers = [];
+  renderMembers();
+  els.dialog.showModal();
+  requestAnimationFrame(() => {
+    els.dialog.querySelector(".modal-body")?.scrollTo(0, 0);
+  });
+}
+
+/** 活動類別下拉；舊資料若存了清單外的代碼，保留為一個選項以免編輯時被清掉 */
+function renderActivityTypeOptions(selected) {
+  const opts = [{ value: "", label: "請選擇" }];
+  if (selected && !isActivityTypeCode(selected)) {
+    opts.push({ value: selected, label: selected });
+  }
+  for (const t of ACTIVITY_TYPES) {
+    opts.push({ value: t.code, label: activityTypeLabel(t.code) });
+  }
+  $("#field-activityType").innerHTML = opts
+    .map(
+      (o) =>
+        `<option value="${escapeAttr(o.value)}" ${o.value === selected ? "selected" : ""}>${escapeHtml(o.label)}</option>`
+    )
+    .join("");
+}
+
+/** 純文字清單的下拉；清單外的舊值同樣保留 */
+function renderSimpleOptions(selector, items, selected) {
+  const values = ["", ...(selected && !items.includes(selected) ? [selected] : []), ...items];
+  $(selector).innerHTML = values
+    .map(
+      (v) =>
+        `<option value="${escapeAttr(v)}" ${v === selected ? "selected" : ""}>${escapeHtml(v || "請選擇")}</option>`
+    )
+    .join("");
+}
+
+/** 承辦人下拉：預設只列在職；目前值若不在職或缺名單時仍保留 */
+function renderHandlerOptions(selected) {
+  const active = sortHandlers(handlers.filter((h) => h.status !== "離職")).map((h) => h.name);
+  const values = ["", ...active];
+  if (selected && !values.includes(selected)) values.push(selected);
+  $("#field-handler").innerHTML = values
+    .map((v) => {
+      const left = v && handlers.some((h) => h.name === v && h.status === "離職");
+      const label = !v ? "請選擇" : left ? `${v}（離職）` : v;
+      return `<option value="${escapeAttr(v)}" ${v === selected ? "selected" : ""}>${escapeHtml(label)}</option>`;
+    })
+    .join("");
+}
+
+/** 審查意見單選；清單外的舊值同樣保留 */
+function renderReviewResultRadios(selected) {
+  const values = [...REVIEW_RESULTS, ...(selected && !REVIEW_RESULTS.includes(selected) ? [selected] : [])];
+  $("#field-reviewResult").innerHTML = values
+    .map(
+      (v) =>
+        `<label><input type="radio" name="reviewResult" value="${escapeAttr(v)}" ${v === selected ? "checked" : ""} />${escapeHtml(v)}</label>`
+    )
+    .join("");
+}
+
+function renderMembers() {
+  if (!draftMembers.length) {
+    els.membersTbody.innerHTML = `
+    <tr class="empty-row">
+      <td colspan="6">
+        <div class="pdf-dropzone">
+          <label class="btn btn-primary pdf-drop-btn">
+            選擇 PDF 文檔
+            <input class="m-pdf" type="file" accept=".pdf,application/pdf" hidden />
+          </label>
+          <p class="pdf-drop-sub">或者把 PDF 文檔拖動到這裡</p>          <p class="hint pdf-drop-status"></p>
+        </div>
+      </td>
+    </tr>`;
+    return;
+  }
+  els.membersTbody.innerHTML = draftMembers
+    .map(
+      (m, i) => `
+    <tr data-mid="${escapeAttr(m.id)}">
+      <td class="m-seq">${i + 1}</td>
+      <td><input class="m-name" value="${escapeAttr(m.name || "")}" /></td>
+      <td>
+        <select class="m-gender">
+          <option value="" ${!m.gender ? "selected" : ""}>—</option>
+          <option value="男" ${m.gender === "男" ? "selected" : ""}>男</option>
+          <option value="女" ${m.gender === "女" ? "selected" : ""}>女</option>
+        </select>
+      </td>
+      <td><input class="m-org" value="${escapeAttr(m.org || "")}" /></td>
+      <td><input class="m-title" value="${escapeAttr(m.title || "")}" /></td>
+      <td><button type="button" class="icon-btn sm" data-remove="${escapeAttr(m.id)}" aria-label="移除">×</button></td>
+    </tr>`
+    )
+    .join("");
+}
+
+function collectMembersFromDom() {
+  const rows = [...els.membersTbody.querySelectorAll("tr[data-mid]")];
+  return rows.map((tr, i) => ({
+    id: tr.getAttribute("data-mid") || uid(),
+    seq: i + 1,
+    name: tr.querySelector(".m-name")?.value?.trim() || "",
+    gender: tr.querySelector(".m-gender")?.value || "",
+    org: tr.querySelector(".m-org")?.value?.trim() || "",
+    title: tr.querySelector(".m-title")?.value?.trim() || "",
+  }));
+}
+
+function renderDetail() {
+  const r = records.find((x) => x.id === detailId);
+  if (!r) {
+    detailId = null;
+    if (detailBackView === "company" && companyUnit) {
+      showView("company");
+      renderCompany();
+      syncRoute({ replace: true });
+    } else {
+      switchView("records");
+    }
+    return;
+  }
+
+  els.detailTitle.textContent = `團號 ${r.groupNo}`;
+  els.detailSub.textContent = [r.inviteUnit, r.applicantName].filter(Boolean).join(" · ");
+
+  const membersHtml = (r.members || []).length
+    ? `<div class="members-table-wrap">
+        <table class="members-table readonly">
+          <thead><tr><th>編號</th><th>姓名</th><th>性別</th><th>現任職單位</th><th>職稱</th></tr></thead>
+          <tbody>
+            ${r.members
+              .map(
+                (m) => `<tr>
+              <td>${m.seq}</td>
+              <td>${escapeHtml(m.name)}</td>
+              <td>${escapeHtml(m.gender || "—")}</td>
+              <td>${escapeHtml(m.org || "—")}</td>
+              <td>${escapeHtml(m.title || "—")}</td>
+            </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>`
+    : `<p class="muted">尚未匯入交流人員名冊</p>`;
+
+  els.detailBody.innerHTML = `
+    <dl class="detail-dl">
+      <div><dt>邀請單位</dt><dd>${unitLink(r.inviteUnit)}</dd></div>
+      <div><dt>收件號</dt><dd class="mono">${escapeHtml(r.receiptNo || "—")}</dd></div>
+      <div><dt>申請人</dt><dd>${escapeHtml(r.applicantName)}</dd></div>
+      <div><dt>申請事由</dt><dd>${escapeHtml(r.purpose || "—")}</dd></div>
+      <div><dt>活動類別</dt><dd>${escapeHtml(activityTypeLabel(r.activityType) || "—")}</dd></div>
+      <div><dt>活動類別</dt><dd>${escapeHtml(r.activitySubType || "—")}</dd></div>
+      <div><dt>事由分類</dt><dd>${escapeHtml(r.reasonCategory || "—")}</dd></div>
+      <div><dt>媒體單位</dt><dd>${escapeHtml(r.mediaUnit || "—")}</dd></div>
+      <div><dt>審查意見</dt><dd>${escapeHtml(r.reviewResult || "—")}</dd></div>
+      <div><dt>承辦人</dt><dd>${escapeHtml(r.handler || "—")}</dd></div>
+      <div><dt>加入日期</dt><dd>${escapeHtml(formatDate(r.joinedAt) || "—")}</dd></div>
+      <div><dt>備註</dt><dd>${escapeHtml(r.notes || "—")}</dd></div>
+    </dl>
+    <h3 class="detail-members-title">交流人員（${r.members?.length || 0}）</h3>
+    ${membersHtml}
+  `;
+}
+
+async function deleteRecord(id) {
+  const r = records.find((x) => x.id === id);
+  if (!r || writing) return;
+  if (!confirm(`確定刪除團號 ${r.groupNo}（${r.applicantName}）？`)) return;
+  writing = true;
+  setSync("正在刪除…");
+  const previous = records;
+  try {
+    records = records.filter((x) => x.id !== id);
+    await persist();
+  } catch (err) {
+    records = previous;
+    alert(err instanceof Error ? err.message : "刪除失敗");
+    render();
+    return;
+  } finally {
+    writing = false;
+  }
+  const wasDetail = detailId === id;
+  if (wasDetail) {
+    detailId = null;
+    render();
+    if (detailBackView === "company" && companyUnit) {
+      showView("company");
+      renderCompany();
+      syncRoute();
+    } else {
+      switchView("records");
+    }
+    return;
+  }
+  render();
+}
+
+function updateDetailBackLabel() {
+  const btn = $("#btn-detail-back");
+  if (!btn) return;
+  const label =
+    detailBackView === "company" ? "← 返回邀請單位" : "← 返回案件紀錄";
+  btn.textContent = label;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** 將符合關鍵字的片段標成黃色底 */
+function highlightText(text, q) {
+  const raw = String(text ?? "");
+  const needle = (q || "").trim();
+  if (!needle) return escapeHtml(raw);
+  try {
+    const re = new RegExp(escapeRegExp(needle), "gi");
+    let out = "";
+    let last = 0;
+    for (const m of raw.matchAll(re)) {
+      out += escapeHtml(raw.slice(last, m.index));
+      out += `<mark class="search-hit">${escapeHtml(m[0])}</mark>`;
+      last = m.index + m[0].length;
+    }
+    out += escapeHtml(raw.slice(last));
+    return out;
+  } catch {
+    return escapeHtml(raw);
+  }
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/'/g, "&#39;");
+}
+
+function formatDate(d) {
+  if (!d) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    const [y, m, day] = d.split("-");
+    return `${y}/${m}/${day}`;
+  }
+  return d;
+}
+
+function applyParsedNotice(data) {
+  if (data.groupNo) $("#field-groupNo").value = data.groupNo;
+  if (data.inviteUnit) $("#field-inviteUnit").value = data.inviteUnit;
+  if (data.receiptNo) $("#field-receiptNo").value = data.receiptNo;
+  if (data.applicantName) $("#field-applicantName").value = data.applicantName;
+  if (data.purpose) $("#field-purpose").value = data.purpose;
+  // 通知信的申請事由代碼即活動類別代碼，尚未選擇時帶入
+  if (data.purpose && isActivityTypeCode(data.purpose) && !$("#field-activityType").value) {
+    $("#field-activityType").value = data.purpose;
+  }
+  if (data.joinedAt) $("#field-joinedAt").value = data.joinedAt;
+
+  // 若通知信有人數但尚無名冊，預留空列
+  if (data.peopleCount && !draftMembers.length) {
+    draftMembers = Array.from({ length: data.peopleCount }, (_, i) => ({
+      id: uid(),
+      seq: i + 1,
+      name: i === 0 && data.applicantName ? data.applicantName : "",
+      gender: "",
+      org: "",
+      title: "",
+    }));
+    renderMembers();
+  }
+}
+
+// —— events ——
+$("#btn-company-back").addEventListener("click", () => switchView("records"));
+$("#btn-detail-back").addEventListener("click", () => backFromDetail());
+
+function closeDataMenu() {
+  const panel = $("#data-menu-panel");
+  const toggle = $("#btn-data-menu");
+  if (panel) panel.hidden = true;
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+}
+
+function toggleDataMenu() {
+  const panel = $("#data-menu-panel");
+  const toggle = $("#btn-data-menu");
+  if (!panel || !toggle) return;
+  const open = panel.hidden;
+  panel.hidden = !open;
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+$("#btn-data-menu").addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleDataMenu();
+});
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#nav-data-menu")) closeDataMenu();
+});
+
+$("#site-nav").addEventListener("click", (e) => {
+  const dataAction = e.target.closest("[data-data-action]");
+  if (dataAction) {
+    e.preventDefault();
+    closeDataMenu();
+    const action = dataAction.getAttribute("data-data-action");
+    if (action === "open-other") openOtherDatabase();
+    else if (action === "save-as") saveDatabaseAs();
+    else if (action === "import-merge") importMergeDatabase();
+    return;
+  }
+  const btn = e.target.closest("[data-nav]");
+  if (!btn || btn.id === "btn-data-menu") return;
+  closeDataMenu();
+  const target = btn.getAttribute("data-nav");
+  if (target === "handlers") openHandlers();
+  else switchView("records");
+});
+
+async function openOtherDatabase() {
+  try {
+    const loaded = await openJsonDatabase();
+    await enterApp(loaded);
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    alert(err instanceof Error ? err.message : "無法開啟資料庫");
+  }
+}
+
+async function saveDatabaseAs() {
+  if (writing) return;
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: fileName || `moc-cnex-${new Date().toISOString().slice(0, 10)}.json`,
+      types: JSON_PICKER_TYPES,
+      excludeAcceptAllOption: false,
+    });
+    writing = true;
+    fileHandle = handle;
+    fileName = handle.name || "database.json";
+    await persistDatabase({ handlers, records });
+    await rememberHandle(handle);
+    setDbLabel(fileName);
+  } catch (err) {
+    if (err?.name === "AbortError") return;
+    alert(err instanceof Error ? err.message : "另存新檔失敗");
+  } finally {
+    writing = false;
+  }
+}
+
+/** 以 id 合併案件；承辦人依姓名合併（既有狀態優先保留，新的補上） */
+function mergeDatabases(currentHandlers, currentRecords, incoming) {
+  const byId = new Map(currentRecords.map((r) => [r.id, r]));
+  for (const r of incoming.records) byId.set(r.id, r);
+  /** @type {Map<string, { name: string, status: "在職" | "離職" }>} */
+  const byName = new Map(currentHandlers.map((h) => [h.name, { ...h }]));
+  for (const h of incoming.handlers) {
+    if (!byName.has(h.name)) byName.set(h.name, { ...h });
+  }
+  for (const r of byId.values()) {
+    const name = (r.handler || "").trim();
+    if (name && !byName.has(name)) byName.set(name, { name, status: "在職" });
+  }
+  return {
+    handlers: sortHandlers([...byName.values()]),
+    records: [...byId.values()],
+  };
+}
+
+async function importMergeDatabase() {
+  if (writing || !fileHandle) {
+    alert("請先開啟資料庫檔案");
+    return;
+  }
+  const snapshotRecords = records;
+  const snapshotHandlers = handlers.map((h) => ({ ...h }));
+  try {
+    const [handle] = await window.showOpenFilePicker({
+      multiple: false,
+      types: JSON_PICKER_TYPES,
+      excludeAcceptAllOption: false,
+    });
+    const file = await handle.getFile();
+    const incoming = normalizeDatabase(JSON.parse(await file.text()));
+    if (
+      !confirm(
+        `將合併匯入 ${incoming.records.length} 筆案件、${incoming.handlers.length} 位承辦人到目前檔案，相同 id 會被覆蓋。確定？`
+      )
+    ) {
+      return;
+    }
+    writing = true;
+    const merged = mergeDatabases(handlers, records, incoming);
+    records = merged.records;
+    handlers = merged.handlers;
+    await persist();
+    currentPage = 1;
+    render();
+  } catch (err) {
+    records = snapshotRecords;
+    handlers = snapshotHandlers;
+    if (err?.name !== "AbortError") {
+      alert(err instanceof Error ? err.message : "匯入合併失敗");
+    }
+    render();
+  } finally {
+    writing = false;
+  }
+}
+$("#btn-new-handler").addEventListener("click", () => openHandlerDialog(null));
+$("#btn-empty-handler").addEventListener("click", () => openHandlerDialog(null));
+$("#btn-close-handler-dialog").addEventListener("click", () => closeHandlerDialog());
+$("#btn-cancel-handler").addEventListener("click", () => closeHandlerDialog());
+
+$("#handler-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (writing) return;
+  const name = ($("#handler-name")?.value || "").trim();
+  const status = $("#handler-status")?.value === "離職" ? "離職" : "在職";
+  const editing = ($("#handler-editing")?.value || "").trim();
+  if (!name) {
+    alert("請輸入承辦人姓名");
+    return;
+  }
+  const snapshotHandlers = handlers.map((h) => ({ ...h }));
+  const snapshotRecords = records;
+  const submit = $("#handler-submit");
+  if (submit instanceof HTMLButtonElement) submit.disabled = true;
+  writing = true;
+  setSync("正在儲存承辦人…");
+  try {
+    if (editing) {
+      if (name !== editing && handlers.some((h) => h.name === name)) {
+        throw new Error(`「${name}」已在名單中`);
+      }
+      handlers = upsertHandler(
+        handlers.filter((h) => h.name !== editing),
+        { name, status }
+      );
+      if (name !== editing) {
+        records = records.map((r) =>
+          (r.handler || "").trim() === editing
+            ? { ...r, handler: name, updatedAt: new Date().toISOString() }
+            : r
+        );
+      }
+    } else {
+      if (handlers.some((h) => h.name === name)) throw new Error(`「${name}」已在名單中`);
+      handlers = upsertHandler(handlers, { name, status });
+    }
+    await persist();
+    closeHandlerDialog();
+    render();
+  } catch (err) {
+    handlers = snapshotHandlers;
+    records = snapshotRecords;
+    alert(err instanceof Error ? err.message : "儲存失敗");
+  } finally {
+    writing = false;
+    if (submit instanceof HTMLButtonElement) submit.disabled = false;
+  }
+});
+
+/** 置中提示視窗；回傳在按下「確定」後完成 */
+function showNotice(title, message) {
+  const dialog = /** @type {HTMLDialogElement} */ ($("#notice-dialog"));
+  $("#notice-title").textContent = title;
+  $("#notice-message").textContent = message;
+  dialog.showModal();
+  requestAnimationFrame(() => $("#notice-ok")?.focus());
+  return new Promise((resolve) => dialog.addEventListener("close", () => resolve(), { once: true }));
+}
+
+async function deleteHandlerByName(name) {
+  const used = handlerUsageCount(name);
+  if (used > 0) {
+    await showNotice(`無法刪除「${name}」`, `因該承辦人目前有 ${used} 件案件被指定，所以無法刪除。`);
+    return;
+  }
+  if (!confirm(`確定刪除承辦人「${name}」？`)) return;
+  const snapshot = handlers.map((h) => ({ ...h }));
+  writing = true;
+  setSync("正在刪除…");
+  try {
+    handlers = handlers.filter((h) => h.name !== name);
+    await persist();
+    closeHandlerDialog();
+    render();
+  } catch (err) {
+    handlers = snapshot;
+    alert(err instanceof Error ? err.message : "刪除失敗");
+    render();
+  } finally {
+    writing = false;
+  }
+}
+
+$("#btn-delete-handler").addEventListener("click", () => {
+  const name = ($("#handler-editing")?.value || "").trim();
+  if (name) deleteHandlerByName(name);
+});
+
+$("#handlers-tbody").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-handler-action]");
+  if (!btn) return;
+  const tr = btn.closest("tr[data-handler]");
+  const name = tr?.getAttribute("data-handler");
+  if (!name) return;
+  const action = btn.getAttribute("data-handler-action");
+  if (action === "edit") openHandlerDialog(name);
+  if (action === "delete") deleteHandlerByName(name);
+});
+
+document.body.addEventListener("click", (e) => {
+  const unitBtn = e.target.closest("[data-unit]");
+  if (!unitBtn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const unit = unitBtn.getAttribute("data-unit");
+  openCompany(unit);
+});
+
+$("#btn-new").addEventListener("click", () => openDialog(null));
+$("#btn-empty-new").addEventListener("click", () => openDialog(null));
+$("#btn-close-dialog").addEventListener("click", () => els.dialog.close());
+$("#btn-cancel").addEventListener("click", () => els.dialog.close());
+
+$("#btn-edit-from-detail").addEventListener("click", () => {
+  const id = detailId;
+  if (!id) return;
+  const r = records.find((x) => x.id === id);
+  if (r) openDialog(r);
+});
+
+$("#btn-delete-from-detail").addEventListener("click", () => {
+  if (detailId) deleteRecord(detailId);
+});
+
+els.search.addEventListener("input", () => {
+  currentPage = 1;
+  render();
+});
+
+$("#records-pager").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-page]");
+  if (!btn || btn.disabled) return;
+  currentPage = Number(btn.dataset.page);
+  render();
+  document.querySelector("#view-records .table-wrap")?.scrollIntoView({ block: "start", behavior: "smooth" });
+});
+
+els.statsYear.addEventListener("change", () => {
+  statsYear = els.statsYear.value;
+  currentPage = 1;
+  render();
+  syncRoute();
+});
+
+els.tbody.addEventListener("click", (e) => {
+  if (e.target.closest("[data-unit]")) return;
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const tr = btn.closest("tr[data-id]");
+  const id = tr?.dataset.id;
+  if (!id) return;
+  const action = btn.dataset.action;
+  if (action === "toggle") {
+    if (expandedRows.has(id)) expandedRows.delete(id);
+    else expandedRows.add(id);
+    render();
+    return;
+  }
+  if (action === "view") openDetail(id);
+  if (action === "edit") {
+    const r = records.find((x) => x.id === id);
+    if (r) openDialog(r);
+  }
+  if (action === "delete") deleteRecord(id);
+});
+
+els.companyTbody.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const tr = btn.closest("tr[data-id]");
+  const id = tr?.dataset.id;
+  if (!id) return;
+  const action = btn.dataset.action;
+  if (action === "view") openDetail(id);
+  if (action === "edit") {
+    const r = records.find((x) => x.id === id);
+    if (r) openDialog(r);
+  }
+  if (action === "delete") deleteRecord(id);
+});
+
+$("#btn-parse-paste").addEventListener("click", () => {
+  const result = parseImmigrationNotice(els.pasteText.value);
+  if (!result.ok) {
+    els.parseHint.textContent = result.error;
+    els.parseHint.classList.add("is-error");
+    return;
+  }
+  applyParsedNotice(result.data);
+  els.parseHint.classList.remove("is-error");
+  const bits = [
+    result.data.groupNo && `團號 ${result.data.groupNo}`,
+    result.data.inviteUnit,
+    result.data.applicantName,
+  ].filter(Boolean);
+  els.parseHint.textContent = `已解析：${bits.join(" · ")}`;
+});
+
+$("#btn-add-member").addEventListener("click", () => {
+  draftMembers = collectMembersFromDom();
+  draftMembers.push({
+    id: uid(),
+    seq: draftMembers.length + 1,
+    name: "",
+    gender: "",
+    org: "",
+    title: "",
+  });
+  renderMembers();
+});
+
+els.membersTbody.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-remove]");
+  if (!btn) return;
+  draftMembers = collectMembersFromDom().filter((m) => m.id !== btn.dataset.remove);
+  renderMembers();
+});
+
+els.membersTbody.addEventListener("change", (e) => {
+  if (!e.target.matches(".m-pdf")) return;
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  importPdfFile(file);
+});
+
+// 名冊空白時的虛線框：拖放 PDF
+els.membersTbody.addEventListener("dragover", (e) => {
+  const zone = e.target.closest(".pdf-dropzone");
+  if (!zone) return;
+  e.preventDefault();
+  zone.classList.add("is-dragover");
+});
+
+els.membersTbody.addEventListener("dragleave", (e) => {
+  const zone = e.target.closest(".pdf-dropzone");
+  if (zone && !zone.contains(e.relatedTarget)) zone.classList.remove("is-dragover");
+});
+
+els.membersTbody.addEventListener("drop", (e) => {
+  const zone = e.target.closest(".pdf-dropzone");
+  if (!zone) return;
+  e.preventDefault();
+  zone.classList.remove("is-dragover");
+  const file = [...(e.dataTransfer?.files || [])].find(
+    (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name)
+  );
+  if (!file) {
+    setPdfStatus("請拖入 PDF 檔案", true);
+    return;
+  }
+  importPdfFile(file);
+});
+
+$("#import-pdf").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  importPdfFile(file);
+});
+
+/** @param {File | undefined} file */
+async function importPdfFile(file) {
+  if (!file) return;
+  setPdfStatus("正在讀取 PDF…");
+  try {
+    const buffer = await file.arrayBuffer();
+    const text = await extractPdfText(buffer);
+    const parsed = parseRosterText(text);
+    if (!parsed.ok) {
+      setPdfStatus(parsed.error, true);
+      // 仍顯示原始文字方便除錯
+      console.warn("PDF text:\n", text);
+      return;
+    }
+    draftMembers = parsed.members.map((m) => ({ ...m, id: uid() }));
+    renderMembers();
+    setPdfStatus(`已匯入 ${draftMembers.length} 位交流人員（${file.name}）`);
+  } catch (err) {
+    console.error(err);
+    const msg = err instanceof TypeError || /Failed to fetch|NetworkError|import/i.test(String(err))
+      ? "匯入 PDF 需連網（載入 pdf.js）"
+      : "PDF 讀取失敗，請再試一次";
+    setPdfStatus(msg, true);
+  }
+}
+
+/** 上方快速建檔提示 + 名冊虛線框內（若還在畫面上）同步顯示 */
+function setPdfStatus(msg, isError = false) {
+  for (const el of [els.parseHint, els.membersTbody.querySelector(".pdf-drop-status")]) {
+    if (!el) continue;
+    el.textContent = msg;
+    el.classList.toggle("is-error", isError);
+  }
+}
+
+els.form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (writing) return;
+  const members = collectMembersFromDom()
+    .filter((m) => m.name || m.org || m.title || m.gender)
+    .map((m, i) => ({ ...m, seq: i + 1 }));
+  const payload = {
+    groupNo: $("#field-groupNo").value.trim(),
+    receiptNo: $("#field-receiptNo").value.trim(),
+    inviteUnit: $("#field-inviteUnit").value.trim(),
+    applicantName: $("#field-applicantName").value.trim(),
+    purpose: $("#field-purpose").value.trim(),
+    activityType: $("#field-activityType").value,
+    activitySubType: $("#field-activitySubType").value,
+    reasonCategory: $("#field-reasonCategory").value,
+    mediaUnit: $("#field-mediaUnit").value,
+    reviewResult: $('#field-reviewResult input[name="reviewResult"]:checked')?.value || "",
+    handler: $("#field-handler").value.trim(),
+    joinedAt: $("#field-joinedAt").value,
+    notes: $("#field-notes").value.trim(),
+    members,
+  };
+
+  if (!payload.groupNo || !payload.inviteUnit || !payload.applicantName) {
+    alert("請填寫團號、邀請單位、申請人姓名");
+    return;
+  }
+
+  const previous = editingId ? records.find((r) => r.id === editingId) : null;
+  if (!editingId) {
+    const dup = records.find((r) => r.groupNo === payload.groupNo);
+    if (dup && !confirm(`團號 ${payload.groupNo} 已存在，仍要新增？`)) return;
+  }
+
+  const submit = els.form.querySelector('[type="submit"]');
+  if (submit instanceof HTMLButtonElement) submit.disabled = true;
+  writing = true;
+  setSync(editingId ? "正在儲存…" : "正在新增…");
+  const snapshot = records;
+  try {
+    if (previous) {
+      const saved = {
+        ...previous,
+        ...payload,
+        id: previous.id,
+        createdAt: previous.createdAt,
+        updatedAt: new Date().toISOString(),
+      };
+      records = records.map((r) => (r.id === previous.id ? saved : r));
+    } else {
+      records = [...records, createRecord(payload)];
+    }
+    await persist();
+    render();
+    els.dialog.close();
+  } catch (err) {
+    records = snapshot;
+    alert(err instanceof Error ? err.message : "儲存失敗");
+  } finally {
+    writing = false;
+    if (submit instanceof HTMLButtonElement) submit.disabled = false;
+  }
+});
+
+els.btnDelete.addEventListener("click", () => {
+  if (!editingId) return;
+  const id = editingId;
+  els.dialog.close();
+  deleteRecord(id);
+});
+
+function showPickGate(message, { resumeHandle = null } = {}) {
+  pendingResumeHandle = resumeHandle;
+  const resumeBtn = $("#btn-resume-db");
+  const openBtn = $("#btn-open-db");
+  if (resumeBtn) {
+    resumeBtn.hidden = !resumeHandle;
+    if (resumeHandle) {
+      resumeBtn.textContent = `繼續使用 ${resumeHandle.name || "上次的資料庫"}`;
+    }
+  }
+  if (openBtn) {
+    openBtn.classList.toggle("btn-primary", !resumeHandle);
+    openBtn.classList.toggle("btn-outline", !!resumeHandle);
+  }
+  setGate("pick", message);
+}
+
+$("#btn-resume-db").addEventListener("click", async () => {
+  const handle = pendingResumeHandle;
+  if (!handle) return;
+  try {
+    setGate("wait", "正在開啟上次的資料庫…");
+    const loaded = await loadFromHandle(handle);
+    await enterApp(loaded);
+  } catch (err) {
+    if (err?.name === "AbortError" || /權限|permission/i.test(String(err?.message || err))) {
+      showPickGate(`請允許存取「${handle.name || "資料庫"}」後再繼續，或改選其他 JSON 檔。`, {
+        resumeHandle: handle,
+      });
+      return;
+    }
+    await forgetHandle().catch(() => {});
+    showPickGate(err instanceof Error ? err.message : "無法開啟上次的資料庫，請重新選擇。");
+  }
+});
+
+$("#btn-open-db").addEventListener("click", async () => {
+  try {
+    setGate("wait", "請選擇 JSON 資料庫…");
+    const loaded = await openJsonDatabase();
+    await enterApp(loaded);
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      showPickGate("請選擇或建立一個 JSON 檔作為資料庫。", {
+        resumeHandle: pendingResumeHandle,
+      });
+      return;
+    }
+    showPickGate(err instanceof Error ? err.message : "無法開啟資料庫", {
+      resumeHandle: pendingResumeHandle,
+    });
+  }
+});
+
+$("#btn-create-db").addEventListener("click", async () => {
+  try {
+    setGate("wait", "請選擇新檔儲存位置…");
+    const loaded = await createJsonDatabase();
+    await enterApp(loaded);
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      showPickGate("請選擇或建立一個 JSON 檔作為資料庫。", {
+        resumeHandle: pendingResumeHandle,
+      });
+      return;
+    }
+    showPickGate(err instanceof Error ? err.message : "無法建立資料庫", {
+      resumeHandle: pendingResumeHandle,
+    });
+  }
+});
+
+async function boot() {
+  if (!supportsLocalDb()) {
+    setGate(
+      "unsupported",
+      "此瀏覽器不支援本機檔案讀寫。請用 Chrome 或 Edge 開啟本頁（可直接雙擊 index.html）。"
+    );
+    return;
+  }
+
+  setGate("wait", "正在確認上次開啟的資料庫…");
+  try {
+    const handle = await recallHandle();
+    if (handle) {
+      const perm = await queryReadWrite(handle);
+      if (perm === "granted") {
+        const loaded = await loadFromHandle(handle);
+        await enterApp(loaded);
+        return;
+      }
+      showPickGate(`偵測到上次的資料庫「${handle.name}」。按一次繼續後，仍會自動寫回同一檔。`, {
+        resumeHandle: handle,
+      });
+      return;
+    }
+  } catch (err) {
+    console.warn(err);
+    await forgetHandle().catch(() => {});
+  }
+
+  showPickGate("請選擇或建立一個 JSON 檔作為資料庫。之後每次編輯會自動存回同一檔。");
+}
+
+boot();
+
+    </script>
   </body>
 </html>

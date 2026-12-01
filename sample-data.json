@@ -1,0 +1,200 @@
+{
+  "handlers": [
+    {
+      "name": "王小明",
+      "status": "離職"
+    },
+    {
+      "name": "林佳慧",
+      "status": "在職"
+    },
+    {
+      "name": "陳美玲",
+      "status": "在職"
+    }
+  ],
+  "records": [
+    {
+      "id": "demo-case-001",
+      "groupNo": "155997357",
+      "inviteUnit": "威信國際行銷有限公司",
+      "receiptNo": "115660546990",
+      "applicantName": "楊亦嘉EE",
+      "purpose": "204",
+      "activityType": "204",
+      "activitySubType": "參觀訪問",
+      "reasonCategory": "商務活動",
+      "mediaUnit": "",
+      "reviewResult": "通過",
+      "handler": "林佳慧",
+      "joinedAt": "2026-06-19",
+      "members": [
+        {
+          "id": "demo-m-001a",
+          "seq": 1,
+          "name": "楊亦嘉",
+          "gender": "女",
+          "org": "上海創藝文化傳播有限公司",
+          "title": "專案經理"
+        },
+        {
+          "id": "demo-m-001b",
+          "seq": 2,
+          "name": "陳志遠",
+          "gender": "男",
+          "org": "上海創藝文化傳播有限公司",
+          "title": "設計師"
+        }
+      ],
+      "notes": "示範案件：短期專業交流",
+      "createdAt": "2026-06-19T02:00:00.000Z",
+      "updatedAt": "2026-11-23T06:24:49.428Z"
+    },
+    {
+      "id": "demo-case-002",
+      "groupNo": "156012880",
+      "inviteUnit": "台北表演藝術中心",
+      "receiptNo": "115670112233",
+      "applicantName": "李婉婷",
+      "purpose": "200",
+      "activityType": "200",
+      "activitySubType": "展覽演出",
+      "reasonCategory": "表演藝術",
+      "mediaUnit": "",
+      "reviewResult": "送聯審",
+      "handler": "陳美玲",
+      "joinedAt": "2026-03-08",
+      "members": [
+        {
+          "id": "demo-m-002a",
+          "seq": 1,
+          "name": "李婉婷",
+          "gender": "女",
+          "org": "北京當代劇場",
+          "title": "導演"
+        },
+        {
+          "id": "demo-m-002b",
+          "seq": 2,
+          "name": "周浩然",
+          "gender": "男",
+          "org": "北京當代劇場",
+          "title": "演員"
+        },
+        {
+          "id": "demo-m-002c",
+          "seq": 3,
+          "name": "蘇晴",
+          "gender": "女",
+          "org": "北京當代劇場",
+          "title": "舞台監督"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-03-08T01:15:00.000Z",
+      "updatedAt": "2026-03-10T04:00:00.000Z"
+    },
+    {
+      "id": "demo-case-003",
+      "groupNo": "156088441",
+      "inviteUnit": "中華文化總會",
+      "receiptNo": "115680998877",
+      "applicantName": "張國華",
+      "purpose": "083",
+      "activityType": "083",
+      "activitySubType": "駐點採訪",
+      "reasonCategory": "出版新聞",
+      "mediaUnit": "廈門衛視",
+      "reviewResult": "",
+      "handler": "王小明",
+      "joinedAt": "2025-11-02",
+      "members": [
+        {
+          "id": "demo-m-003a",
+          "seq": 1,
+          "name": "張國華",
+          "gender": "男",
+          "org": "廈門衛視",
+          "title": "記者"
+        }
+      ],
+      "notes": "示範：審查意見留空時畫面上顯示為審核中",
+      "createdAt": "2025-11-02T09:00:00.000Z",
+      "updatedAt": "2025-11-02T09:00:00.000Z"
+    },
+    {
+      "id": "demo-case-004",
+      "groupNo": "154900221",
+      "inviteUnit": "威信國際行銷有限公司",
+      "receiptNo": "114550123456",
+      "applicantName": "林俊傑",
+      "purpose": "208",
+      "activityType": "208",
+      "activitySubType": "商務活動",
+      "reasonCategory": "商務活動",
+      "mediaUnit": "",
+      "reviewResult": "不通過",
+      "handler": "陳美玲",
+      "joinedAt": "2025-08-14",
+      "members": [],
+      "notes": "尚無名冊的示範案件",
+      "createdAt": "2025-08-14T03:20:00.000Z",
+      "updatedAt": "2025-08-15T01:00:00.000Z"
+    },
+    {
+      "id": "demo-case-005",
+      "groupNo": "153771009",
+      "inviteUnit": "國立故宮博物院",
+      "receiptNo": "113440667788",
+      "applicantName": "何欣怡",
+      "purpose": "201",
+      "activityType": "201",
+      "activitySubType": "傳習",
+      "reasonCategory": "傳習",
+      "mediaUnit": "",
+      "reviewResult": "通過",
+      "handler": "林佳慧",
+      "joinedAt": "2024-12-01",
+      "members": [
+        {
+          "id": "demo-m-005a",
+          "seq": 1,
+          "name": "何欣怡",
+          "gender": "女",
+          "org": "蘇州刺繡研究所",
+          "title": "研究員"
+        },
+        {
+          "id": "demo-m-005b",
+          "seq": 2,
+          "name": "吳大維",
+          "gender": "男",
+          "org": "蘇州刺繡研究所",
+          "title": "技藝傳承人"
+        }
+      ],
+      "notes": "跨年度示範資料（2024）",
+      "createdAt": "2024-12-01T06:45:00.000Z",
+      "updatedAt": "2024-12-05T02:10:00.000Z"
+    },
+    {
+      "id": "mwsw9v9e-3270iqf",
+      "groupNo": "測試",
+      "inviteUnit": "wefw",
+      "receiptNo": "",
+      "applicantName": "efwef",
+      "purpose": "",
+      "activityType": "",
+      "activitySubType": "",
+      "reasonCategory": "",
+      "mediaUnit": "",
+      "reviewResult": "",
+      "handler": "",
+      "joinedAt": "",
+      "members": [],
+      "notes": "",
+      "createdAt": "2026-11-23T06:38:25.922Z",
+      "updatedAt": "2026-11-23T06:42:05.555Z"
+    }
+  ]
+}
