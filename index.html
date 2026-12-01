@@ -2505,7 +2505,8 @@ mark.search-hit {
         </div>
         <footer class="modal-footer">
           <div class="spacer"></div>
-          <button type="submit" class="btn btn-primary" id="notice-ok">確定</button>
+          <button type="submit" class="btn btn-ghost" id="notice-cancel" value="cancel" hidden>取消</button>
+          <button type="submit" class="btn btn-primary" id="notice-ok" value="ok">確定</button>
         </footer>
       </form>
     </dialog>
@@ -3727,7 +3728,12 @@ function updateSelectionUI() {
 async function bulkPass() {
   if (!selectedIds.size || writing) return;
   const count = selectedIds.size;
-  if (!confirm(`確定將選取的 ${count} 筆案件審查意見設為「通過」？`)) return;
+  const ok = await showConfirm(
+    "確認批次通過",
+    `確定將選取的 ${count} 筆案件審查意見設為「通過」？`,
+    "確定通過"
+  );
+  if (!ok) return;
   const button = /** @type {HTMLButtonElement} */ ($("#btn-bulk-pass"));
   button.disabled = true;
   writing = true;
@@ -4504,11 +4510,28 @@ $("#handler-form").addEventListener("submit", async (e) => {
 /** 置中提示視窗；回傳在按下「確定」後完成 */
 function showNotice(title, message) {
   const dialog = /** @type {HTMLDialogElement} */ ($("#notice-dialog"));
+  $("#notice-cancel").hidden = true;
+  $("#notice-ok").textContent = "確定";
   $("#notice-title").textContent = title;
   $("#notice-message").textContent = message;
   dialog.showModal();
   requestAnimationFrame(() => $("#notice-ok")?.focus());
   return new Promise((resolve) => dialog.addEventListener("close", () => resolve(), { once: true }));
+}
+
+/** 置中確認視窗（取消／確定）；按確定回傳 true，取消或按 Esc 回傳 false */
+function showConfirm(title, message, okLabel = "確定") {
+  const dialog = /** @type {HTMLDialogElement} */ ($("#notice-dialog"));
+  $("#notice-cancel").hidden = false;
+  $("#notice-ok").textContent = okLabel;
+  $("#notice-title").textContent = title;
+  $("#notice-message").textContent = message;
+  dialog.returnValue = "";
+  dialog.showModal();
+  requestAnimationFrame(() => $("#notice-ok")?.focus());
+  return new Promise((resolve) =>
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true })
+  );
 }
 
 async function deleteHandlerByName(name) {
