@@ -2173,7 +2173,7 @@ mark.search-hit {
 .bulk-count {
   font-weight: 600;
   color: var(--accent-deep);
-  margin-left: 0.5rem;
+  margin-right: 0.5rem;
 }
 
     </style>
@@ -2266,9 +2266,9 @@ mark.search-hit {
         </div>
 
         <div id="bulk-bar" class="bulk-bar" hidden>
+          <span id="bulk-count" class="bulk-count" aria-live="polite"></span>
           <button id="btn-bulk-pass" class="btn btn-primary btn-sm" type="button">通過</button>
           <button id="btn-bulk-clear" class="btn btn-ghost btn-sm" type="button">取消選取</button>
-          <span id="bulk-count" class="bulk-count" aria-live="polite"></span>
         </div>
 
         <div class="table-wrap">
