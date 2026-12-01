@@ -2088,30 +2088,6 @@ mark.search-hit {
   color: var(--accent-deep);
   margin-right: auto;
 }
-.bulk-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.bulk-review-btn {
-  background: var(--surface, #fff);
-  border: 1px solid rgba(15, 107, 92, 0.35);
-  color: var(--accent-deep);
-  font-weight: 600;
-}
-.bulk-review-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-@media (max-width: 860px) {
-  .bulk-bar {
-    flex-wrap: wrap;
-  }
-  .bulk-count {
-    flex-basis: 100%;
-  }
-}
 
     </style>
   </head>
@@ -2203,7 +2179,7 @@ mark.search-hit {
 
         <div id="bulk-bar" class="bulk-bar" hidden>
           <span id="bulk-count" class="bulk-count" aria-live="polite"></span>
-          <div id="bulk-actions" class="bulk-actions" role="group" aria-label="將選取案件的審查意見設為"></div>
+          <button id="btn-bulk-pass" class="btn btn-primary btn-sm" type="button">通過</button>
           <button id="btn-bulk-clear" class="btn btn-ghost btn-sm" type="button">取消選取</button>
         </div>
 
@@ -3596,19 +3572,19 @@ function updateSelectionUI() {
   $("#bulk-count").textContent = `已選 ${selectedIds.size} 筆`;
 }
 
-/** 將勾選案件的審查意見一次設為指定值並寫回資料庫 */
-async function bulkSetReview(value) {
+/** 將勾選案件的審查意見一次設為「通過」並寫回資料庫 */
+async function bulkPass() {
   if (!selectedIds.size || writing) return;
   const count = selectedIds.size;
-  if (!confirm(`確定將選取的 ${count} 筆案件審查意見設為「${value}」？`)) return;
-  const buttons = [...document.querySelectorAll("#bulk-actions button")];
-  buttons.forEach((b) => (b.disabled = true));
+  if (!confirm(`確定將選取的 ${count} 筆案件審查意見設為「通過」？`)) return;
+  const button = /** @type {HTMLButtonElement} */ ($("#btn-bulk-pass"));
+  button.disabled = true;
   writing = true;
   const snapshot = records;
   const now = new Date().toISOString();
   try {
     records = records.map((r) =>
-      selectedIds.has(r.id) ? { ...r, reviewResult: value, updatedAt: now } : r
+      selectedIds.has(r.id) ? { ...r, reviewResult: "通過", updatedAt: now } : r
     );
     await persist();
     selectedIds.clear();
@@ -3618,7 +3594,7 @@ async function bulkSetReview(value) {
     alert(err instanceof Error ? err.message : "儲存失敗");
   } finally {
     writing = false;
-    buttons.forEach((b) => (b.disabled = false));
+    button.disabled = false;
   }
 }
 
@@ -4506,13 +4482,8 @@ $("#select-page").addEventListener("change", (e) => {
   render();
 });
 
-$("#bulk-actions").innerHTML = REVIEW_RESULTS.map(
-  (v) => `<button type="button" class="btn btn-sm bulk-review-btn" data-review="${escapeAttr(v)}">${escapeHtml(v)}</button>`
-).join("");
-
-$("#bulk-actions").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-review]");
-  if (btn) bulkSetReview(btn.dataset.review);
+$("#btn-bulk-pass").addEventListener("click", () => {
+  bulkPass();
 });
 
 $("#btn-bulk-clear").addEventListener("click", () => {
