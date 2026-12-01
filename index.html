@@ -2050,6 +2050,49 @@ mark.search-hit {
   width: 5rem;
 }
 
+/* v39：案件狀態篩選按鈕 */
+.status-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.status-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+.status-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.status-chip-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(15, 107, 92, 0.08);
+  text-align: center;
+}
+.status-chip.is-active .status-chip-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 /* v38：案件勾選欄與批次「通過」操作列 */
 #view-records .records-table col.col-select {
   width: 2.75rem;
@@ -2170,6 +2213,8 @@ mark.search-hit {
             <select id="stats-year" aria-label="選擇統計年份"></select>
           </label>
         </div>
+
+        <div id="status-filter" class="status-filter" role="group" aria-label="依案件狀態篩選"></div>
 
         <div id="records-empty" class="empty-state hidden">
           <p id="empty-title">尚無交流案件</p>
@@ -3284,6 +3329,9 @@ let detailBackView = "records";
 const expandedRows = new Set();
 /** 案件列表勾選（批次「通過」用） */
 const selectedIds = new Set();
+/** 案件狀態篩選；空字串為全部，「審核中」代表審查意見未填 */
+let statusFilter = "";
+const STATUS_FILTERS = ["審核中", ...REVIEW_RESULTS];
 /** @type {boolean} */
 let routeReady = false;
 /** 案件列表分頁 */
@@ -3433,13 +3481,24 @@ function render() {
 
   filtered.sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
 
+  // 狀態篩選按鈕：數字依年份與搜尋結果計算
+  const statusCounts = new Map();
+  for (const r of filtered) {
+    const key = r.reviewResult || "審核中";
+    statusCounts.set(key, (statusCounts.get(key) || 0) + 1);
+  }
+  renderStatusFilter(filtered.length, statusCounts);
+  if (statusFilter) {
+    filtered = filtered.filter((r) => (r.reviewResult || "審核中") === statusFilter);
+  }
+
   // 勾選只保留目前篩選結果內的案件，避免對看不到的案件批次操作
   const visibleIds = new Set(filtered.map((r) => r.id));
   for (const id of [...selectedIds]) {
     if (!visibleIds.has(id)) selectedIds.delete(id);
   }
-  // 有勾選時（批次「通過」），列表暫時隱藏未勾選且已「通過」的案件；統計數字不受影響
-  const listed = selectedIds.size
+  // 未選狀態篩選且有勾選時（批次「通過」），列表暫時隱藏未勾選且已「通過」的案件；統計數字不受影響
+  const listed = selectedIds.size && !statusFilter
     ? filtered.filter((r) => r.reviewResult !== "通過" || selectedIds.has(r.id))
     : filtered;
 
@@ -3462,15 +3521,19 @@ function render() {
   const showEmpty = filtered.length === 0;
   els.empty.classList.toggle("hidden", !showEmpty);
   if (showEmpty) {
-    $("#empty-title").textContent = q
-      ? "沒有符合的案件"
-      : isAllYears(statsYear)
-        ? "尚無交流案件"
-        : `${yearLabel}尚無案件`;
-    $("#empty-sub").textContent = q
-      ? "請調整搜尋關鍵字"
-      : "可貼上移民署通知信，或手動新增。";
-    $("#btn-empty-new").classList.toggle("hidden", !!q);
+    $("#empty-title").textContent = statusFilter
+      ? `沒有「${statusFilter}」的案件`
+      : q
+        ? "沒有符合的案件"
+        : isAllYears(statsYear)
+          ? "尚無交流案件"
+          : `${yearLabel}尚無案件`;
+    $("#empty-sub").textContent = statusFilter
+      ? "請改選其他狀態"
+      : q
+        ? "請調整搜尋關鍵字"
+        : "可貼上移民署通知信，或手動新增。";
+    $("#btn-empty-new").classList.toggle("hidden", !!q || !!statusFilter);
   }
   document.querySelector("#view-records .table-wrap")?.classList.toggle("hidden", showEmpty);
 
@@ -3556,6 +3619,16 @@ function statusBadge(value) {
   const label = value || "審核中";
   const tone = value ? STATUS_TONES[value] || "muted" : "pending";
   return `<span class="status-badge status-${tone}">${escapeHtml(label)}</span>`;
+}
+
+/** 案件狀態篩選按鈕列：全部＋各狀態，附筆數 */
+function renderStatusFilter(total, counts) {
+  const chip = (value, label, n) =>
+    `<button type="button" class="status-chip${statusFilter === value ? " is-active" : ""}" data-status="${escapeAttr(value)}" aria-pressed="${statusFilter === value}">${escapeHtml(label)}<span class="status-chip-count">${n}</span></button>`;
+  $("#status-filter").innerHTML = [
+    chip("", "全部", total),
+    ...STATUS_FILTERS.map((s) => chip(s, s, counts.get(s) || 0)),
+  ].join("");
 }
 
 /** 依勾選狀態更新表頭全選框與批次操作列 */
@@ -4481,8 +4554,8 @@ $("#select-page").addEventListener("change", (e) => {
   const on = /** @type {HTMLInputElement} */ (e.target).checked;
   els.tbody.querySelectorAll("tr.record-row").forEach((tr) => {
     const id = tr.dataset.id;
-    // 全選略過已「通過」的案件（勾選時這些案件會被隱藏）
-    const passed = records.find((r) => r.id === id)?.reviewResult === "通過";
+    // 未選狀態篩選時，全選略過已「通過」的案件（勾選時這些案件會被隱藏）
+    const passed = !statusFilter && records.find((r) => r.id === id)?.reviewResult === "通過";
     if (on && !passed) selectedIds.add(id);
     else if (!on) selectedIds.delete(id);
   });
@@ -4491,6 +4564,14 @@ $("#select-page").addEventListener("change", (e) => {
 
 $("#btn-bulk-pass").addEventListener("click", () => {
   bulkPass();
+});
+
+$("#status-filter").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-status]");
+  if (!btn) return;
+  statusFilter = btn.dataset.status || "";
+  currentPage = 1;
+  render();
 });
 
 $("#btn-bulk-clear").addEventListener("click", () => {
