@@ -2050,47 +2050,91 @@ mark.search-hit {
   width: 5rem;
 }
 
-/* v39：案件狀態篩選按鈕 */
-.status-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-.status-chip {
+/* v39：表頭「案件狀態」篩選 */
+.th-filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink-soft);
+  gap: 0.3rem;
+  margin: -0.3rem -0.45rem;
+  padding: 0.3rem 0.45rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   font: inherit;
-  font-size: 0.92rem;
+  font-weight: 600;
+  color: inherit;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
 }
-.status-chip:hover {
-  border-color: var(--accent);
+.th-filter-btn:hover,
+.th-filter-btn[aria-expanded="true"] {
+  background: rgba(15, 107, 92, 0.1);
   color: var(--accent-deep);
 }
-.status-chip.is-active {
+.th-filter-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.th-filter-btn.is-filtered {
   background: var(--accent);
-  border-color: var(--accent);
   color: #fff;
 }
-.status-chip-count {
-  font-size: 0.8rem;
-  font-weight: 600;
-  min-width: 1.4rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: rgba(15, 107, 92, 0.08);
-  text-align: center;
+.th-filter-btn.is-filtered .th-filter-icon {
+  fill: currentColor;
+  opacity: 1;
 }
-.status-chip.is-active .status-chip-count {
-  background: rgba(255, 255, 255, 0.22);
+.th-menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 11rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 12px 32px rgba(20, 40, 35, 0.18);
+}
+.th-menu[hidden] {
+  display: none;
+}
+.th-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.93rem;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.th-menu-item:hover,
+.th-menu-item:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.th-menu-item.is-active {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+.th-menu-check {
+  width: 1rem;
+  color: var(--accent);
+}
+.th-menu-label {
+  flex: 1;
+}
+.th-menu-count {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
 }
 
 /* v38：案件勾選欄與批次「通過」操作列 */
@@ -2214,12 +2258,11 @@ mark.search-hit {
           </label>
         </div>
 
-        <div id="status-filter" class="status-filter" role="group" aria-label="依案件狀態篩選"></div>
-
         <div id="records-empty" class="empty-state hidden">
           <p id="empty-title">尚無交流案件</p>
           <p id="empty-sub" class="muted">可貼上移民署通知信，或手動新增。</p>
           <button id="btn-empty-new" class="btn btn-primary" type="button">新增第一筆</button>
+          <button id="btn-empty-clear-status" class="btn btn-outline hidden" type="button">顯示全部案件</button>
         </div>
 
         <div id="bulk-bar" class="bulk-bar" hidden>
@@ -2248,7 +2291,12 @@ mark.search-hit {
                 </th>
                 <th class="col-expand" aria-label="展開"></th>
                 <th>團號</th>
-                <th>案件狀態</th>
+                <th class="status-head">
+                  <button type="button" id="status-filter-btn" class="th-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu" title="依案件狀態篩選">
+                    案件狀態
+                    <svg class="th-filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8Z"/></svg>
+                  </button>
+                </th>
                 <th>邀請單位</th>
                 <th>承辦人</th>
                 <th>人數</th>
@@ -2260,6 +2308,7 @@ mark.search-hit {
           </table>
         </div>
         <nav id="records-pager" class="pager" aria-label="分頁"></nav>
+        <div id="status-menu" class="th-menu" role="menu" aria-label="依案件狀態篩選" hidden></div>
       </section>
 
       <section id="view-handlers" class="view" aria-label="承辦人管理" hidden>
@@ -3332,6 +3381,8 @@ const selectedIds = new Set();
 /** 案件狀態篩選；空字串為全部，「審核中」代表審查意見未填 */
 let statusFilter = "";
 const STATUS_FILTERS = ["審核中", ...REVIEW_RESULTS];
+/** 表頭篩選選單的筆數（每次 render 更新） */
+let statusMenuData = { total: 0, counts: new Map() };
 /** @type {boolean} */
 let routeReady = false;
 /** 案件列表分頁 */
@@ -3487,7 +3538,8 @@ function render() {
     const key = r.reviewResult || "審核中";
     statusCounts.set(key, (statusCounts.get(key) || 0) + 1);
   }
-  renderStatusFilter(filtered.length, statusCounts);
+  statusMenuData = { total: filtered.length, counts: statusCounts };
+  updateStatusFilterButton();
   if (statusFilter) {
     filtered = filtered.filter((r) => (r.reviewResult || "審核中") === statusFilter);
   }
@@ -3534,6 +3586,7 @@ function render() {
         ? "請調整搜尋關鍵字"
         : "可貼上移民署通知信，或手動新增。";
     $("#btn-empty-new").classList.toggle("hidden", !!q || !!statusFilter);
+    $("#btn-empty-clear-status").classList.toggle("hidden", !statusFilter);
   }
   document.querySelector("#view-records .table-wrap")?.classList.toggle("hidden", showEmpty);
 
@@ -3621,14 +3674,35 @@ function statusBadge(value) {
   return `<span class="status-badge status-${tone}">${escapeHtml(label)}</span>`;
 }
 
-/** 案件狀態篩選按鈕列：全部＋各狀態，附筆數 */
-function renderStatusFilter(total, counts) {
-  const chip = (value, label, n) =>
-    `<button type="button" class="status-chip${statusFilter === value ? " is-active" : ""}" data-status="${escapeAttr(value)}" aria-pressed="${statusFilter === value}">${escapeHtml(label)}<span class="status-chip-count">${n}</span></button>`;
-  $("#status-filter").innerHTML = [
-    chip("", "全部", total),
-    ...STATUS_FILTERS.map((s) => chip(s, s, counts.get(s) || 0)),
-  ].join("");
+/** 表頭「案件狀態」篩選按鈕：有篩選時以綠色標示 */
+function updateStatusFilterButton() {
+  const btn = $("#status-filter-btn");
+  btn.classList.toggle("is-filtered", !!statusFilter);
+  btn.title = statusFilter ? `目前只顯示「${statusFilter}」，點選更改篩選` : "依案件狀態篩選";
+}
+
+/** 開啟表頭下方的狀態篩選選單（固定定位，避免被表格捲動區裁切） */
+function openStatusMenu() {
+  const btn = $("#status-filter-btn");
+  const menu = $("#status-menu");
+  const { total, counts } = statusMenuData;
+  const item = (value, label, n) =>
+    `<button type="button" class="th-menu-item${statusFilter === value ? " is-active" : ""}" role="menuitemradio" aria-checked="${statusFilter === value}" data-status="${escapeAttr(value)}"><span class="th-menu-check" aria-hidden="true">${statusFilter === value ? "✓" : ""}</span><span class="th-menu-label">${escapeHtml(label)}</span><span class="th-menu-count">${n}</span></button>`;
+  menu.innerHTML = [item("", "全部", total), ...STATUS_FILTERS.map((s) => item(s, s, counts.get(s) || 0))].join("");
+  menu.hidden = false;
+  const rect = btn.getBoundingClientRect();
+  const width = menu.offsetWidth;
+  menu.style.top = `${rect.bottom + 6}px`;
+  menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+  btn.setAttribute("aria-expanded", "true");
+  menu.querySelector(".is-active")?.focus({ preventScroll: true });
+}
+
+function closeStatusMenu() {
+  const menu = $("#status-menu");
+  if (menu.hidden) return;
+  menu.hidden = true;
+  $("#status-filter-btn").setAttribute("aria-expanded", "false");
 }
 
 /** 依勾選狀態更新表頭全選框與批次操作列 */
@@ -4566,13 +4640,41 @@ $("#btn-bulk-pass").addEventListener("click", () => {
   bulkPass();
 });
 
-$("#status-filter").addEventListener("click", (e) => {
+$("#btn-empty-clear-status").addEventListener("click", () => {
+  statusFilter = "";
+  currentPage = 1;
+  render();
+});
+
+// 選單掛在 body 下，避免父層 transform 讓 position: fixed 定位跑掉
+document.body.appendChild($("#status-menu"));
+
+$("#status-filter-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if ($("#status-menu").hidden) openStatusMenu();
+  else closeStatusMenu();
+});
+
+$("#status-menu").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-status]");
   if (!btn) return;
   statusFilter = btn.dataset.status || "";
   currentPage = 1;
+  closeStatusMenu();
   render();
 });
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#status-menu, #status-filter-btn")) closeStatusMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#status-menu").hidden) {
+    closeStatusMenu();
+    $("#status-filter-btn").focus();
+  }
+});
+window.addEventListener("resize", closeStatusMenu);
+window.addEventListener("scroll", closeStatusMenu, true);
 
 $("#btn-bulk-clear").addEventListener("click", () => {
   selectedIds.clear();
