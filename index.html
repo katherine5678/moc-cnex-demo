@@ -2292,7 +2292,7 @@ mark.search-hit {
                 <th class="col-expand" aria-label="展開"></th>
                 <th>團號</th>
                 <th class="status-head">
-                  <button type="button" id="status-filter-btn" class="th-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu" title="依案件狀態篩選">
+                  <button type="button" id="status-filter-btn" class="th-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="th-menu" title="依案件狀態篩選">
                     案件狀態
                     <svg class="th-filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8Z"/></svg>
                   </button>
@@ -2308,7 +2308,7 @@ mark.search-hit {
           </table>
         </div>
         <nav id="records-pager" class="pager" aria-label="分頁"></nav>
-        <div id="status-menu" class="th-menu" role="menu" aria-label="依案件狀態篩選" hidden></div>
+        <div id="th-menu" class="th-menu" role="menu" hidden></div>
       </section>
 
       <section id="view-handlers" class="view" aria-label="承辦人管理" hidden>
@@ -2356,6 +2356,12 @@ mark.search-hit {
                 <th>申請人</th>
                 <th>人數</th>
                 <th>加入日</th>
+                <th>
+                  <button type="button" id="company-handler-btn" class="th-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="th-menu" title="依承辦人篩選">
+                    承辦人
+                    <svg class="th-filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8Z"/></svg>
+                  </button>
+                </th>
                 <th>事由</th>
                 <th class="actions-head">操作</th>
               </tr>
@@ -3384,6 +3390,11 @@ let statusFilter = "";
 const STATUS_FILTERS = ["審核中", ...REVIEW_RESULTS];
 /** 表頭篩選選單的筆數（每次 render 更新） */
 let statusMenuData = { total: 0, counts: new Map() };
+/** 邀請單位頁的承辦人篩選；空字串為全部 */
+let companyHandlerFilter = "";
+const NO_HANDLER = "__none__";
+/** 邀請單位頁承辦人選單的選項（每次 renderCompany 更新） */
+let companyHandlerOptions = [];
 /** @type {boolean} */
 let routeReady = false;
 /** 案件列表分頁 */
@@ -3682,28 +3693,55 @@ function updateStatusFilterButton() {
   btn.title = statusFilter ? `目前只顯示「${statusFilter}」，點選更改篩選` : "依案件狀態篩選";
 }
 
-/** 開啟表頭下方的狀態篩選選單（固定定位，避免被表格捲動區裁切） */
-function openStatusMenu() {
-  const btn = $("#status-filter-btn");
-  const menu = $("#status-menu");
-  const { total, counts } = statusMenuData;
-  const item = (value, label, n) =>
-    `<button type="button" class="th-menu-item${statusFilter === value ? " is-active" : ""}" role="menuitemradio" aria-checked="${statusFilter === value}" data-status="${escapeAttr(value)}"><span class="th-menu-check" aria-hidden="true">${statusFilter === value ? "✓" : ""}</span><span class="th-menu-label">${escapeHtml(label)}</span><span class="th-menu-count">${n}</span></button>`;
-  menu.innerHTML = [item("", "全部", total), ...STATUS_FILTERS.map((s) => item(s, s, counts.get(s) || 0))].join("");
+/** 目前開啟的表頭篩選選單：觸發按鈕與選取後的動作 */
+let headerMenu = null;
+
+/** 開啟表頭下方的篩選選單（固定定位，避免被表格捲動區裁切）；案件狀態、承辦人共用 */
+function openHeaderMenu(btn, options, current, onPick) {
+  closeHeaderMenu();
+  const menu = $("#th-menu");
+  menu.setAttribute("aria-label", btn.getAttribute("title") || "篩選");
+  menu.innerHTML = options
+    .map(({ value, label, count }) => {
+      const on = current === value;
+      return `<button type="button" class="th-menu-item${on ? " is-active" : ""}" role="menuitemradio" aria-checked="${on}" data-value="${escapeAttr(value)}"><span class="th-menu-check" aria-hidden="true">${on ? "✓" : ""}</span><span class="th-menu-label">${escapeHtml(label)}</span><span class="th-menu-count">${count}</span></button>`;
+    })
+    .join("");
   menu.hidden = false;
   const rect = btn.getBoundingClientRect();
   const width = menu.offsetWidth;
   menu.style.top = `${rect.bottom + 6}px`;
   menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
   btn.setAttribute("aria-expanded", "true");
+  headerMenu = { btn, onPick };
   menu.querySelector(".is-active")?.focus({ preventScroll: true });
 }
 
-function closeStatusMenu() {
-  const menu = $("#status-menu");
-  if (menu.hidden) return;
-  menu.hidden = true;
-  $("#status-filter-btn").setAttribute("aria-expanded", "false");
+function closeHeaderMenu() {
+  if (!headerMenu) return;
+  $("#th-menu").hidden = true;
+  headerMenu.btn.setAttribute("aria-expanded", "false");
+  headerMenu = null;
+}
+
+function openStatusMenu() {
+  const { total, counts } = statusMenuData;
+  const options = [
+    { value: "", label: "全部", count: total },
+    ...STATUS_FILTERS.map((s) => ({ value: s, label: s, count: counts.get(s) || 0 })),
+  ];
+  openHeaderMenu($("#status-filter-btn"), options, statusFilter, (value) => {
+    statusFilter = value;
+    currentPage = 1;
+    render();
+  });
+}
+
+function openCompanyHandlerMenu() {
+  openHeaderMenu($("#company-handler-btn"), companyHandlerOptions, companyHandlerFilter, (value) => {
+    companyHandlerFilter = value;
+    renderCompany();
+  });
 }
 
 /** 依勾選狀態更新表頭全選框與批次操作列 */
@@ -3810,6 +3848,7 @@ function showView(name) {
 
 function openCompany(unit, { fromRoute = false } = {}) {
   if (!unit) return;
+  if (unit !== companyUnit) companyHandlerFilter = "";
   companyUnit = unit;
   if (!fromRoute) detailBackView = "records";
   detailId = null;
@@ -3956,14 +3995,32 @@ function applyRoute(route) {
 
 function renderCompany() {
   if (!companyUnit) return;
-  const list = records
+  const unitList = records
     .filter((r) => r.inviteUnit === companyUnit)
     .sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
+
+  // 承辦人篩選：選項為本單位案件出現過的承辦人（附筆數），未填者歸為「未指定」
+  const handlerKey = (r) => (r.handler || "").trim() || NO_HANDLER;
+  const handlerCounts = new Map();
+  for (const r of unitList) handlerCounts.set(handlerKey(r), (handlerCounts.get(handlerKey(r)) || 0) + 1);
+  if (companyHandlerFilter && !handlerCounts.has(companyHandlerFilter)) companyHandlerFilter = "";
+  const named = [...handlerCounts.keys()].filter((k) => k !== NO_HANDLER).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  companyHandlerOptions = [
+    { value: "", label: "全部", count: unitList.length },
+    ...named.map((k) => ({ value: k, label: k, count: handlerCounts.get(k) })),
+    ...(handlerCounts.has(NO_HANDLER) ? [{ value: NO_HANDLER, label: "未指定", count: handlerCounts.get(NO_HANDLER) }] : []),
+  ];
+  const handlerBtn = $("#company-handler-btn");
+  handlerBtn.classList.toggle("is-filtered", !!companyHandlerFilter);
+  handlerBtn.title = companyHandlerFilter
+    ? `目前只顯示承辦人「${companyHandlerFilter === NO_HANDLER ? "未指定" : companyHandlerFilter}」，點選更改篩選`
+    : "依承辦人篩選";
+  const list = companyHandlerFilter ? unitList.filter((r) => handlerKey(r) === companyHandlerFilter) : unitList;
 
   const people = list.reduce((sum, r) => sum + (r.members?.length || 0), 0);
   const years = [
     ...new Set(
-      list
+      unitList
         .map((r) => (r.joinedAt || r.createdAt || "").slice(0, 4))
         .filter((y) => /^\d{4}$/.test(y))
     ),
@@ -3977,7 +4034,7 @@ function renderCompany() {
   els.companySummary.innerHTML = [
     ["申請案件", list.length],
     ["交流人員", people],
-    ["涵蓋年份", years.length || "—"],
+    ["涵蓋年份", new Set(list.map((r) => (r.joinedAt || r.createdAt || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y))).size || "—"],
   ]
     .map(
       ([label, val]) => `
@@ -4001,6 +4058,7 @@ function renderCompany() {
       <td>${escapeHtml(r.applicantName)}</td>
       <td>${r.members?.length || 0}</td>
       <td>${escapeHtml(formatDate(r.joinedAt) || "—")}</td>
+      <td>${escapeHtml(r.handler || "—")}</td>
       <td>${escapeHtml(r.purpose || "—")}</td>
       <td class="actions">
         ${ROW_ACTIONS_HTML}
@@ -4670,34 +4728,37 @@ $("#btn-empty-clear-status").addEventListener("click", () => {
 });
 
 // 選單掛在 body 下，避免父層 transform 讓 position: fixed 定位跑掉
-document.body.appendChild($("#status-menu"));
+document.body.appendChild($("#th-menu"));
 
-$("#status-filter-btn").addEventListener("click", (e) => {
+function toggleHeaderMenu(e, open) {
   e.stopPropagation();
-  if ($("#status-menu").hidden) openStatusMenu();
-  else closeStatusMenu();
-});
+  const wasOpenHere = headerMenu?.btn === e.currentTarget;
+  closeHeaderMenu();
+  if (!wasOpenHere) open();
+}
+$("#status-filter-btn").addEventListener("click", (e) => toggleHeaderMenu(e, openStatusMenu));
+$("#company-handler-btn").addEventListener("click", (e) => toggleHeaderMenu(e, openCompanyHandlerMenu));
 
-$("#status-menu").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-status]");
-  if (!btn) return;
-  statusFilter = btn.dataset.status || "";
-  currentPage = 1;
-  closeStatusMenu();
-  render();
+$("#th-menu").addEventListener("click", (e) => {
+  const item = e.target.closest("[data-value]");
+  if (!item || !headerMenu) return;
+  const { onPick } = headerMenu;
+  closeHeaderMenu();
+  onPick(item.dataset.value || "");
 });
 
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#status-menu, #status-filter-btn")) closeStatusMenu();
+  if (!e.target.closest("#th-menu, .th-filter-btn")) closeHeaderMenu();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !$("#status-menu").hidden) {
-    closeStatusMenu();
-    $("#status-filter-btn").focus();
+  if (e.key === "Escape" && headerMenu) {
+    const btn = headerMenu.btn;
+    closeHeaderMenu();
+    btn.focus();
   }
 });
-window.addEventListener("resize", closeStatusMenu);
-window.addEventListener("scroll", closeStatusMenu, true);
+window.addEventListener("resize", closeHeaderMenu);
+window.addEventListener("scroll", closeHeaderMenu, true);
 
 $("#btn-bulk-clear").addEventListener("click", () => {
   selectedIds.clear();
