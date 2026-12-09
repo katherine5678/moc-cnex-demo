@@ -2298,7 +2298,12 @@ mark.search-hit {
                   </button>
                 </th>
                 <th>邀請單位</th>
-                <th>承辦人</th>
+                <th>
+                  <button type="button" id="handler-filter-btn" class="th-filter-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="th-menu" title="依承辦人篩選">
+                    承辦人
+                    <svg class="th-filter-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8Z"/></svg>
+                  </button>
+                </th>
                 <th>人數</th>
                 <th>加入日</th>
                 <th class="actions-head">操作</th>
@@ -3387,6 +3392,10 @@ const expandedRows = new Set();
 const selectedIds = new Set();
 /** 案件狀態篩選；空字串為全部，「審核中」代表審查意見未填 */
 let statusFilter = "";
+/** 案件清單的承辦人篩選；空字串為全部 */
+let handlerFilter = "";
+/** 案件清單承辦人選單的選項（每次 render 更新） */
+let handlerMenuOptions = [];
 const STATUS_FILTERS = ["審核中", ...REVIEW_RESULTS];
 /** 表頭篩選選單的筆數（每次 render 更新） */
 let statusMenuData = { total: 0, counts: new Map() };
@@ -3544,17 +3553,38 @@ function render() {
 
   filtered.sort((a, b) => (b.joinedAt || b.createdAt).localeCompare(a.joinedAt || a.createdAt));
 
-  // 狀態篩選按鈕：數字依年份與搜尋結果計算
-  const statusCounts = new Map();
-  for (const r of filtered) {
-    const key = r.reviewResult || "審核中";
-    statusCounts.set(key, (statusCounts.get(key) || 0) + 1);
-  }
-  statusMenuData = { total: filtered.length, counts: statusCounts };
+  // 表頭篩選（案件狀態、承辦人）：各自的筆數套用另一個篩選後計算
+  const statusOf = (r) => r.reviewResult || "審核中";
+  const handlerOf = (r) => (r.handler || "").trim() || NO_HANDLER;
+  const countBy = (list, keyOf) => {
+    const m = new Map();
+    for (const r of list) m.set(keyOf(r), (m.get(keyOf(r)) || 0) + 1);
+    return m;
+  };
+  const byHandler = handlerFilter ? filtered.filter((r) => handlerOf(r) === handlerFilter) : filtered;
+  const byStatus = statusFilter ? filtered.filter((r) => statusOf(r) === statusFilter) : filtered;
+  const statusCounts = countBy(byHandler, statusOf);
+  // 資料裡出現、但不在預設清單的狀態（例如「退移民署自審」）也列入選單
+  const extraStatuses = [...new Set(filtered.map(statusOf))].filter((s) => !STATUS_FILTERS.includes(s));
+  statusMenuData = { total: byHandler.length, counts: statusCounts, extras: extraStatuses };
   updateStatusFilterButton();
-  if (statusFilter) {
-    filtered = filtered.filter((r) => (r.reviewResult || "審核中") === statusFilter);
-  }
+
+  const handlerCounts = countBy(byStatus, handlerOf);
+  const handlerKeys = [...new Set(filtered.map(handlerOf))];
+  const namedHandlers = handlerKeys.filter((k) => k !== NO_HANDLER).sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  handlerMenuOptions = [
+    { value: "", label: "全部", count: byStatus.length },
+    ...namedHandlers.map((k) => ({ value: k, label: k, count: handlerCounts.get(k) || 0 })),
+    ...(handlerKeys.includes(NO_HANDLER) ? [{ value: NO_HANDLER, label: "未指定", count: handlerCounts.get(NO_HANDLER) || 0 }] : []),
+  ];
+  const handlerBtn = $("#handler-filter-btn");
+  handlerBtn.classList.toggle("is-filtered", !!handlerFilter);
+  handlerBtn.title = handlerFilter
+    ? `目前只顯示承辦人「${handlerFilter === NO_HANDLER ? "未指定" : handlerFilter}」，點選更改篩選`
+    : "依承辦人篩選";
+
+  if (statusFilter) filtered = filtered.filter((r) => statusOf(r) === statusFilter);
+  if (handlerFilter) filtered = filtered.filter((r) => handlerOf(r) === handlerFilter);
 
   // 勾選只保留目前篩選結果內的案件，避免對看不到的案件批次操作
   const visibleIds = new Set(filtered.map((r) => r.id));
@@ -3585,20 +3615,24 @@ function render() {
   const showEmpty = filtered.length === 0;
   els.empty.classList.toggle("hidden", !showEmpty);
   if (showEmpty) {
-    $("#empty-title").textContent = statusFilter
-      ? `沒有「${statusFilter}」的案件`
+    const filterNames = [
+      statusFilter && `「${statusFilter}」`,
+      handlerFilter && `承辦人「${handlerFilter === NO_HANDLER ? "未指定" : handlerFilter}」`,
+    ].filter(Boolean);
+    $("#empty-title").textContent = filterNames.length
+      ? `沒有${filterNames.join("且")}的案件`
       : q
         ? "沒有符合的案件"
         : isAllYears(statsYear)
           ? "尚無交流案件"
           : `${yearLabel}尚無案件`;
-    $("#empty-sub").textContent = statusFilter
-      ? "請改選其他狀態"
+    $("#empty-sub").textContent = filterNames.length
+      ? "請改選其他篩選條件"
       : q
         ? "請調整搜尋關鍵字"
         : "可貼上移民署通知信，或手動新增。";
-    $("#btn-empty-new").classList.toggle("hidden", !!q || !!statusFilter);
-    $("#btn-empty-clear-status").classList.toggle("hidden", !statusFilter);
+    $("#btn-empty-new").classList.toggle("hidden", !!q || filterNames.length > 0);
+    $("#btn-empty-clear-status").classList.toggle("hidden", filterNames.length === 0);
   }
   document.querySelector("#view-records .table-wrap")?.classList.toggle("hidden", showEmpty);
 
@@ -3725,13 +3759,21 @@ function closeHeaderMenu() {
 }
 
 function openStatusMenu() {
-  const { total, counts } = statusMenuData;
+  const { total, counts, extras = [] } = statusMenuData;
   const options = [
     { value: "", label: "全部", count: total },
-    ...STATUS_FILTERS.map((s) => ({ value: s, label: s, count: counts.get(s) || 0 })),
+    ...[...STATUS_FILTERS, ...extras].map((s) => ({ value: s, label: s, count: counts.get(s) || 0 })),
   ];
   openHeaderMenu($("#status-filter-btn"), options, statusFilter, (value) => {
     statusFilter = value;
+    currentPage = 1;
+    render();
+  });
+}
+
+function openHandlerMenu() {
+  openHeaderMenu($("#handler-filter-btn"), handlerMenuOptions, handlerFilter, (value) => {
+    handlerFilter = value;
     currentPage = 1;
     render();
   });
@@ -4723,6 +4765,7 @@ $("#btn-bulk-pass").addEventListener("click", () => {
 
 $("#btn-empty-clear-status").addEventListener("click", () => {
   statusFilter = "";
+  handlerFilter = "";
   currentPage = 1;
   render();
 });
@@ -4738,6 +4781,7 @@ function toggleHeaderMenu(e, open) {
 }
 $("#status-filter-btn").addEventListener("click", (e) => toggleHeaderMenu(e, openStatusMenu));
 $("#company-handler-btn").addEventListener("click", (e) => toggleHeaderMenu(e, openCompanyHandlerMenu));
+$("#handler-filter-btn").addEventListener("click", (e) => toggleHeaderMenu(e, openHandlerMenu));
 
 $("#th-menu").addEventListener("click", (e) => {
   const item = e.target.closest("[data-value]");
